@@ -131,6 +131,8 @@ tr.bpaid td{background:color-mix(in srgb,var(--ok,#2e7d32) 9%,transparent)}
 .msel summary::-webkit-details-marker{display:none}.msel summary::after{content:'▾';opacity:.7}.msel[open] summary::after{content:'▴'}.msel summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mselbox{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:6px;max-height:280px;overflow:auto}
 .mselbox label{display:flex;align-items:center;gap:8px;padding:8px;border-radius:6px;font-weight:400;cursor:pointer}.mselbox label:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
+.ladeplan text.halo{paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.pallegend{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:8px 0 4px;font-size:14px}.pallegend i{display:inline-block;width:18px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.2)}
 .covbox{display:flex;gap:14px;align-items:flex-start;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.covbox canvas{width:150px;height:auto;aspect-ratio:210/297;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.25);flex:0 0 auto;background:var(--line)}.covbox>div{min-width:0}.covbox p{margin:4px 0 8px}
 .vhf{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:10px 0}
@@ -1491,6 +1493,9 @@ $('abglist').addEventListener('click',function(e){if(e.target.dataset.act!=='del
 $('addabg').addEventListener('click',function(){var a={id:rid(),ort:S.ziel.name||'',datum:new Date().toISOString().slice(0,10),pk:{},von:C.user?meTag():''};S.abgaben.push(a);touch('abgabe:'+a.id);drawAbg();calcPk();});
 /* ---------- Ladeplan ---------- */
 var PL=33,PR=3,selL='',selP=0;
+var SXC={j:'#2f6fd6',m:'#f08cb8',u:'#f39a2b'};
+function palSexes(st){var src=st.rem>0?st.u:null,o=[];SX.forEach(function(v){var l=0,u=0;AG.forEach(function(a){l+=num(st.ld[v[0]+a[0]]);u+=num(st.u[v[0]+a[0]]);});if(l>0&&(st.rem<=0||l-u>0))o.push(v[0]);});
+ if(!o.length)SX.forEach(function(v){if(AG.some(function(a){return num(st.ld[v[0]+a[0]])>0;}))o.push(v[0]);});return o;}
 function lkwList(){return fzRows().filter(function(x){return x.t==='lkw';});}
 function lkwKey(x){return 'lkw'+x.i;}
 function lkwName(x){return (x.o.ruf||x.lab)+(x.o.kz?' · '+x.o.kz:'');}
@@ -1511,7 +1516,8 @@ function drawLadeplan(){
 function drawPalView(){
  if(!$('palsvg'))return;var lk=selL,G='',tl=0,tu=0,used=0,V=window.innerWidth<720;
  var PW,PH,GAP=4,X0,Y0,TW,TH,vbW,vbH;
- G+='<defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="var(--mute)" stroke-width="1.5"/></pattern></defs>';
+ G+='<defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="var(--mute)" stroke-width="1.5"/></pattern>'
+  +['jm','ju','mu','jmu'].map(function(c){var w=11,n=c.length;return '<pattern id="sx-'+c+'" width="'+(w*n)+'" height="'+(w*n)+'" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'+c.split('').map(function(k,i){return '<rect x="'+(i*w)+'" y="0" width="'+w+'" height="'+(w*n)+'" fill="'+SXC[k]+'"/>';}).join('')+'</pattern>';}).join('')+'</defs>';
  if(!V){PW=95;PH=64;X0=150;Y0=46;TW=1170;TH=PR*PH+(PR+1)*GAP;vbW=1340;vbH=Y0+TH+60;
   G+='<text x="'+X0+'" y="24" font-size="22" font-weight="700">Sattelzug mit Auflieger 13,60 m</text>';
   G+='<rect x="40" y="'+(Y0+26)+'" width="78" height="'+(TH-52)+'" rx="12" fill="var(--cab)"/><rect x="50" y="'+(Y0+38)+'" width="16" height="'+(TH-76)+'" rx="4" fill="#b7c6d6"/>';
@@ -1529,12 +1535,14 @@ function drawPalView(){
   tl+=st.tot;tu+=st.ab;if(st.tot)used++;
   var neg=st.rem<0||Object.keys(st.u).some(function(k){return num(st.u[k])>num(st.ld[k]);});
   G+='<g class="pp'+(p===selP?' sel':'')+'" data-platz="'+p+'" tabindex="0" role="button" aria-label="Stellplatz '+p+': '+st.rem+' von '+st.tot+' Päckchen verfügbar"><title>Stellplatz '+p+': '+st.rem+' verfügbar ('+st.tot+' geladen, '+st.ab+' abgegeben)</title>'
-   +'<rect class="cell" x="'+x+'" y="'+y+'" width="'+PW+'" height="'+PH+'" rx="5" fill="'+(st.tot?'var(--pal)':'var(--soft)')+'" fill-opacity="'+(st.tot?(0.18+0.82*ratio).toFixed(2):1)+'" stroke="'+(neg?'var(--crit)':(st.tot?'#8d6a33':'var(--line)'))+'" stroke-width="'+(neg?3:1.5)+'"/>'
+   +(function(){var sx=st.tot?palSexes(st):[],fill=!st.tot?'var(--soft)':sx.length>1?'url(#sx-'+sx.join('')+')':sx.length?SXC[sx[0]]:'var(--pal)';
+     return '<rect x="'+x+'" y="'+y+'" width="'+PW+'" height="'+PH+'" rx="5" fill="var(--surface)"/><rect class="cell" x="'+x+'" y="'+y+'" width="'+PW+'" height="'+PH+'" rx="5" fill="'+fill+'" fill-opacity="'+(st.tot?(0.35+0.65*ratio).toFixed(2):1)+'" stroke="'+(neg?'var(--crit)':(st.tot?'var(--ink)':'var(--line)'))+'" stroke-opacity="'+(neg?1:.55)+'" stroke-width="'+(neg?3:1.5)+'"/>';})()
    +(V?'':'<line x1="'+(x+PW/3)+'" y1="'+(y+4)+'" x2="'+(x+PW/3)+'" y2="'+(y+PH-4)+'" stroke="#8d6a33" stroke-opacity=".25"/><line x1="'+(x+2*PW/3)+'" y1="'+(y+4)+'" x2="'+(x+2*PW/3)+'" y2="'+(y+PH-4)+'" stroke="#8d6a33" stroke-opacity=".25"/>')
-   +'<text x="'+(x+6)+'" y="'+(y+15)+'" font-size="12" font-weight="600" style="fill:var(--mute)">'+p+'</text>'
-   +(st.tot?'<text x="'+(x+PW/2)+'" y="'+(y+PH/2+9)+'" font-size="24" font-weight="700" text-anchor="middle"'+(neg?' style="fill:var(--crit)"':'')+'>'+st.rem+'</text><text x="'+(x+PW-6)+'" y="'+(y+PH-6)+'" font-size="11" text-anchor="end" style="fill:var(--mute)">von '+st.tot+'</text>':'<text x="'+(x+PW/2)+'" y="'+(y+PH/2+6)+'" font-size="13" text-anchor="middle" style="fill:var(--mute)">leer</text>')+'</g>';
+   +'<text class="halo" x="'+(x+6)+'" y="'+(y+15)+'" font-size="12" font-weight="600" style="fill:var(--ink)">'+p+'</text>'
+   +(st.tot?'<text class="halo" x="'+(x+PW/2)+'" y="'+(y+PH/2+9)+'" font-size="24" font-weight="700" text-anchor="middle"'+(neg?' style="fill:var(--crit)"':'')+'>'+st.rem+'</text><text class="halo" x="'+(x+PW-6)+'" y="'+(y+PH-6)+'" font-size="11" text-anchor="end" style="fill:var(--ink)">von '+st.tot+'</text>':'<text x="'+(x+PW/2)+'" y="'+(y+PH/2+6)+'" font-size="13" text-anchor="middle" style="fill:var(--mute)">leer</text>')+'</g>';
  }
- $('palsvg').innerHTML='<svg viewBox="0 0 '+vbW+' '+vbH+'" role="img" aria-label="Ladeplan Auflieger mit 33 Stellplätzen"'+(V?' style="max-width:420px;margin:0 auto"':'')+'>'+G+'</svg>';
+ $('palsvg').innerHTML='<svg viewBox="0 0 '+vbW+' '+vbH+'" role="img" aria-label="Ladeplan Auflieger mit 33 Stellplätzen"'+(V?' style="max-width:420px;margin:0 auto"':'')+'>'+G+'</svg>'
+  +'<div class="pallegend">'+SX.map(function(v){return '<span><i style="background:'+SXC[v[0]]+'"></i>'+v[1]+'</span>';}).join('')+'<span><i style="background:repeating-linear-gradient(45deg,'+SXC.j+' 0 6px,'+SXC.m+' 6px 12px,'+SXC.u+' 12px 18px)"></i>gemischt (Streifen)</span><span class="small" style="display:inline">Je heller, desto weniger ist noch da.</span></div>';
  $('palsum').innerHTML='<div><b>'+tl+'</b><span>auf diesem Lkw geladen</span></div><div><b>'+tu+'</b><span>davon abgegeben</span></div><div><b class="'+(tl-tu<0?'neg':'')+'">'+(tl-tu)+'</b><span>noch verfügbar</span></div><div><b>'+used+' / '+PL+'</b><span>Stellplätze belegt</span></div>';
 }
 var palMode=window.innerWidth<720;window.addEventListener('resize',function(){var m=window.innerWidth<720;if(m!==palMode){palMode=m;drawPalView();}});
@@ -1543,7 +1551,7 @@ function drawPalEditor(){
  if(!selP){ed.innerHTML='<p class="small">Stellplatz in der Grafik anklicken, um festzulegen, welche Päckchen darauf stehen.</p>';return;}
  var st=palStats(selL,selP),dis=palEditable()?'':' disabled',x=lkwList().find(function(v){return lkwKey(v)===selL;});
  var h='<div class="palx"><div class="stl"><b>Stellplatz '+selP+(x?' · '+esc(lkwName(x)):'')+'</b><button type="button" class="mini" data-act="palclose">Schließen</button></div>';
- h+='<div class="scroll"><table class="pt"><tr><th></th>'+SX.map(function(v){return '<th>'+v[1]+'</th>';}).join('')+'</tr>';
+ h+='<div class="scroll"><table class="pt"><tr><th></th>'+SX.map(function(v){return '<th><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:'+SXC[v[0]]+'"></i>'+v[1]+'</th>';}).join('')+'</tr>';
  AG.forEach(function(a){h+='<tr><th>'+a[1]+'</th>'+SX.map(function(v){var k=v[0]+a[0],l=num(st.ld[k]),u=num(st.u[k]),r=l-u;
   return '<td><input type="number" min="0" id="pal-'+k+'" data-pal="'+k+'" aria-label="Geladen '+v[1]+' '+a[1]+'" value="'+(l||'')+'"'+dis+'><small class="'+(r<0?'neg':'')+'">'+(u?r+' verfügbar, '+u+' abgegeben':(l?l+' verfügbar':''))+'</small></td>';}).join('')+'</tr>';});
  h+='</table></div>';
