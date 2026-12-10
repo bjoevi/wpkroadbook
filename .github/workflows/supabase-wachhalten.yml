@@ -1,0 +1,31 @@
+# Hält das kostenlose Supabase-Projekt aktiv, damit es nicht wegen Inaktivität pausiert wird.
+# Läuft automatisch jeden Tag (und lässt sich unter "Actions" auch von Hand starten).
+# Liest Adresse und öffentlichen Schlüssel aus config.js – es wird kein Geheimnis benötigt.
+name: Supabase wach halten
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Datenbank kurz abfragen
+        run: |
+          node -e "global.window={};require('./config.js')" || { echo "config.js enthält einen Fehler (siehe oben)."; exit 1; }
+          URL=$(node -e "global.window={};require('./config.js');process.stdout.write(String((window.ROADBOOK_CONFIG||{}).supabaseUrl||'').replace(/\/+(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''))")
+          KEY=$(node -e "global.window={};require('./config.js');process.stdout.write((window.ROADBOOK_CONFIG||{}).supabaseAnonKey||'')")
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "config.js enthält keine Supabase-Angaben."; exit 1; fi
+          PING=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
+          echo "ping: HTTP $PING"
+          if [ "$PING" = "200" ]; then echo "Datenbank ist aktiv und wurde abgefragt."; exit 0; fi
+          AUTH=$(curl -s -o /dev/null -w "%{http_code}" "$URL/auth/v1/health" -H "apikey: $KEY"); echo "auth: HTTP $AUTH"
+          if [ "$AUTH" = "200" ]; then
+            echo "Supabase läuft, aber die Funktion ping() fehlt noch. Bitte supabase/update-dezember-2026.sql im SQL Editor ausführen."
+          else
+            echo "Supabase antwortet nicht (HTTP $AUTH). Ist das Projekt pausiert? Dann im Supabase-Dashboard 'Restore project' klicken."
+          fi
+          exit 1
