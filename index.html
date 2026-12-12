@@ -968,6 +968,19 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 .mtnb{width:34px;height:34px;border-radius:9px;border:1px solid var(--line,#d5dfda);background:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:inherit}.mtnb .ico{width:16px;height:16px}.mtnb.on{background:var(--soft,#e9f3ee);border-color:var(--accent,#1c5c45)}
 .mtni{grid-column:1/-1;width:100%!important;font-size:13px!important;padding:6px 10px!important;margin:-2px 0 4px}
 @media (max-width:560px){.mtr{grid-template-columns:repeat(var(--mtn),minmax(0,1fr)) 34px}.mtl{grid-column:1/-1;margin-top:6px}.mthd>span:first-child{display:none}}
+
+/* Maut noch kompakter */
+#mautpanel h2{margin-bottom:6px}.mtt{gap:2px}.mtr{grid-template-columns:minmax(96px,1fr) repeat(var(--mtn),minmax(0,1fr)) 28px;gap:4px}
+.mthd{font-size:11px}.mtl{font-size:13px;gap:5px}.mtl .licc{font-size:10px;padding:1px 4px}
+.mtr select.mts{min-height:28px!important;padding:2px 22px 2px 6px!important;font-size:12.5px!important;border-radius:7px!important;background-position:right 5px center}
+.mtnb{width:28px;height:28px;border-radius:7px}.mtnb .ico{width:14px;height:14px}
+.mtni{min-height:28px!important;font-size:12.5px!important;padding:3px 8px!important;margin:0 0 3px}
+.mtft{margin:4px 0 0!important;font-size:11.5px}
+@media (max-width:560px){.mtr{grid-template-columns:34px repeat(var(--mtn),minmax(0,1fr)) 28px}.mtl{grid-column:auto;margin-top:0}.mtln{display:none}.mthd>span:first-child{display:block;visibility:hidden}}
+@media (max-width:560px){.mtr select.mts{padding:2px 16px 2px 5px!important;font-size:12px!important;background-position:right 3px center}}
+@media (max-width:560px){#mautedit .mtr select.mts{padding:2px 14px 2px 4px!important;font-size:12px!important;font-weight:500!important;background-position:right 2px center!important}}
+#mautedit .mtr select.mts{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23667' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 6px center!important;padding-right:18px!important}
+@media (max-width:560px){#mautedit .mtr select.mts{padding-right:13px!important;background-position:right 3px center!important}}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -7095,18 +7108,18 @@ function mautActs(){var out=[],C=mautCls();mautL().forEach(function(k){var m=mau
 function mautDraw(force){var host=$('mautedit');if(!host)return;if(!force&&host.contains(document.activeElement))return;var L=mautL(),C=mautCls();
  var sig=JSON.stringify([L,C,S.maut||{}]);if(!force&&host.dataset.sig===sig)return;host.dataset.sig=sig;
  if(!L.length){host.innerHTML='<p class="small mute">Bitte zuerst unter „Konvoi und Deckblatt“ die Region wählen. Dann erscheinen hier die Länder der Route.</p>';return;}
- var SH={'':'offen',frei:'befreit',gebucht:'gebucht',box:'Mautbox',kaufen:'vor Ort kaufen',keine:'keine Maut'};
+ var SH={'':'offen',frei:'befreit',gebucht:'gebucht',box:'Mautbox',kaufen:'kaufen',keine:'keine'};
  host.innerHTML='<div class="mtt" style="--mtn:'+C.length+'"><div class="mtr mthd"><span>Land</span>'+C.map(function(c){return '<span>'+c[1].replace(' / Kleinbus','').replace(' über 3,5 t','')+'</span>';}).join('')+'<span></span></div>'
   +L.map(function(k){var m=mautOf(k),x=LI[k],open=m.n||MTOPEN[k];return '<div class="mtr" data-mk="'+k+'"><span class="mtl" title="'+esc([x.pkw,x.lkw].filter(Boolean).join(' '))+'"><span class="licc">'+k+'</span><span class="mtln">'+esc(x.n)+'</span></span>'
    +C.map(function(c){return '<select data-mc="'+c[0]+'" class="mts '+mautSt(m[c[0]])[2]+'" aria-label="'+esc(c[1]+', '+x.n)+'">'+MST.map(function(s2){return '<option value="'+s2[0]+'"'+((m[c[0]]||'')===s2[0]?' selected':'')+'>'+SH[s2[0]]+'</option>';}).join('')+'</select>';}).join('')
    +'<button type="button" class="mtnb'+(m.n?' on':'')+'" data-mtnote="'+k+'" aria-label="Hinweis für die Fahrenden, '+esc(x.n)+'" title="Hinweis für die Fahrenden"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>'
    +(open?'<input class="mtni" data-mc="n" type="text" value="'+esc(m.n||'')+'" placeholder="Hinweis für die Fahrenden, z. B. Befreiung liegt im Handschuhfach" aria-label="Hinweis für die Fahrenden, '+esc(x.n)+'">':'')+'</div>';}).join('')+'</div>'
-  +'<p class="small mute" style="margin:6px 0 0">Mit dem Stift ergänzt du einen Hinweis für die Fahrenden.</p>';}
+  +'<p class="small mute mtft">Erscheint im Roadbook, im PDF und in der Web-Version. Stift: Hinweis für die Fahrenden.</p>';}
 var MTOPEN={};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-mtnote]');if(!b)return;var k=b.dataset.mtnote;MTOPEN[k]=!MTOPEN[k]||!!mautOf(k).n;mautDraw(true);var i=document.querySelector('#mautedit [data-mk="'+k+'"] .mtni');if(i)i.focus();});
 function mautSet(k,f,v){if(!S.maut||typeof S.maut!=='object')S.maut={};var m=Object.assign({},S.maut[k]||{});if(v)m[f]=v;else delete m[f];if(Object.keys(m).length)S.maut[k]=m;else delete S.maut[k];touch('strecke');try{renderRoadbookSoon();}catch(e){}}
 (function(){var st=$('stations');if(!st||$('mautpanel'))return;var p=st.closest('.panel');if(!p)return;var d=document.createElement('div');d.className='panel';d.id='mautpanel';
- d.innerHTML='<h2>Maut je Land</h2><p class="small" style="margin-top:-4px">Je Land: befreit, gebucht oder was die Fahrenden tun müssen. Erscheint im Roadbook, im PDF und in der Web-Version.</p><div id="mautedit"></div>';
+ d.innerHTML='<h2>Maut je Land</h2><div id="mautedit"></div>';
  p.after(d);
  d.addEventListener('change',function(e){var t=e.target,c=t.closest('[data-mk]');if(!c||!t.dataset.mc)return;mautSet(c.dataset.mk,t.dataset.mc,t.value.trim());if(t.tagName==='SELECT')t.className='mts '+mautSt(t.value)[2];});
  mautDraw(true);})();
