@@ -1020,6 +1020,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 .ufpt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .ufsig{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.ufsig>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.ufsig .ufpadw{width:100%}.ufsig span{font-weight:700}
 .ufft{position:sticky;bottom:0;background:var(--card,#fff);display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:8px}.ufft .primary{flex:1;max-width:320px}
+.mautsec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.mauth{font:700 17px/1.3 var(--f-head,inherit);margin:0 0 6px}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -7158,9 +7159,9 @@ function mautDraw(force){var host=$('mautedit');if(!host)return;if(!force&&host.
 var MTOPEN={};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-mtnote]');if(!b)return;var k=b.dataset.mtnote;MTOPEN[k]=!MTOPEN[k]||!!mautOf(k).n;mautDraw(true);var i=document.querySelector('#mautedit [data-mk="'+k+'"] .mtni');if(i)i.focus();});
 function mautSet(k,f,v){if(!S.maut||typeof S.maut!=='object')S.maut={};var m=Object.assign({},S.maut[k]||{});if(v)m[f]=v;else delete m[f];if(Object.keys(m).length)S.maut[k]=m;else delete S.maut[k];touch('strecke');try{renderRoadbookSoon();}catch(e){}}
-(function(){var st=$('fzedit');if(!st||$('mautpanel'))return;var p=st.closest('.panel');if(!p)return;var d=document.createElement('div');d.className='panel';d.id='mautpanel';
- d.innerHTML='<h2>Maut je Land</h2><p class="small" style="margin-top:-4px">Je Land und Fahrzeugart: befreit, gebucht oder was die Fahrenden tun müssen. Steht im Roadbook, im PDF und bei den Etappen der Web-Version.</p><div id="mautedit"></div>';
- p.after(d);
+(function(){var st=$('fzedit');if(!st||$('mautpanel'))return;var p=st.closest('.panel');if(!p)return;var d=document.createElement('div');d.className='mautsec';d.id='mautpanel';
+ d.innerHTML='<h3 class="mauth">Maut je Land</h3><p class="small" style="margin-top:-4px">Je Land und Fahrzeugart: befreit, gebucht oder was die Fahrenden tun müssen. Steht im Roadbook, im PDF und bei den Etappen der Web-Version.</p><div id="mautedit"></div>';
+ p.appendChild(d);
  d.addEventListener('change',function(e){var t=e.target,c=t.closest('[data-mk]');if(!c||!t.dataset.mc)return;mautSet(c.dataset.mk,t.dataset.mc,t.value.trim());if(t.tagName==='SELECT'){var fid=t.id;mautDraw(true);var nf=fid&&document.getElementById(fid);if(nf)nf.focus();}});
  mautDraw(true);})();
 /* Roadbook-Ansicht in der App */
