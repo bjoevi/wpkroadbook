@@ -6621,7 +6621,8 @@ async function rbhMap(key,w){try{var c=M[key],j=NEED[key];if(!(c&&c.url&&j&&c.si
 function rbhNav(lat,lon){if(lat==null)return '';return '<div class="nav">'+navUrls(lat,lon).map(function(u){return '<a class="nv" style="background:'+u[2]+'" href="'+esc(u[1])+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>'+esc(u[0])+'</a>';}).join('')+'</div>';}
 function rbhTel(t,cc){var tl=telIntl(t,cc);if(!tl)return esc(t||'');return '<a class="tel" href="tel:'+esc(tl)+'">'+esc(t)+'</a>';}
 function rbhWa(t,cc){var tl=telIntl(t,cc);return tl&&/^\+/.test(tl)?'<a class="wa" href="https://wa.me/'+tl.replace(/\D/g,'')+'" target="_blank" rel="noopener">WhatsApp</a>':'';}
-var RBH_JS='(function(){var KEY=%KEY%,mem={};function ld(){try{var v=localStorage.getItem(KEY);return v?JSON.parse(v):mem;}catch(e){return mem;}}function sv(o){mem=o;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}'
+var RBH_JS='(function(){var T0=Date.now(),HID=0;document.addEventListener("visibilitychange",function(){if(document.hidden)HID=Date.now();else if(HID&&Date.now()-HID>120000&&navigator.onLine!==false&&/rb\\.html$/.test(location.pathname))location.reload();});})();'
++'(function(){var KEY=%KEY%,mem={};function ld(){try{var v=localStorage.getItem(KEY);return v?JSON.parse(v):mem;}catch(e){return mem;}}function sv(o){mem=o;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}'
 +'function up(){var o=ld(),first={},cnt={};[].forEach.call(document.querySelectorAll("details.et[data-k]"),function(d){var g=d.dataset.g,on=!!o[d.dataset.k];cnt[g]=cnt[g]||[0,0];cnt[g][1]++;if(on)cnt[g][0]++;d.classList.toggle("done",on);d.classList.remove("next");var b=d.querySelector(".dnf");if(b)b.textContent=on?"Erledigt \u2013 r\u00fcckg\u00e4ngig machen":"Etappe erledigt";var s=d.querySelector(".dnb");if(s){s.setAttribute("aria-pressed",on?"true":"false");s.setAttribute("aria-label",on?"Erledigt, antippen zum R\u00fcckg\u00e4ngigmachen":"Etappe als erledigt markieren");}if(!on&&!first[g])first[g]=d;});'
 +'Object.keys(first).forEach(function(g){if(cnt[g][0])first[g].classList.add("next");});[].forEach.call(document.querySelectorAll("[data-pg]"),function(p){var c=cnt[p.dataset.pg]||[0,0],t=p.querySelector("b"),r=p.querySelector(".pgr");t.textContent=c[0]===c[1]&&c[1]?"Alle "+c[1]+" Etappen erledigt":c[0]+" von "+c[1]+" Etappen erledigt";p.querySelector("i").style.width=(c[1]?Math.round(100*c[0]/c[1]):0)+"%";p.classList.toggle("full",c[1]>0&&c[0]===c[1]);r.hidden=!c[0];});}'
 +'function tog(d){var o=ld(),k=d.dataset.k;if(o[k])delete o[k];else{o[k]=Date.now();d.open=false;}sv(o);up();if(o[k]){var n=document.querySelector("details.et.next[data-g=\\""+d.dataset.g+"\\"]");if(n)setTimeout(function(){n.scrollIntoView({behavior:"smooth",block:"center"});},150);}}'
@@ -7100,6 +7101,39 @@ function mautEt(a,b,first){var L=mautL(),ca=a&&a.s&&a.s.o&&a.s.o.cc,cb=b&&b.s&&b
  var K=[];if(ia<=ib){for(var i=ia+(first?0:1);i<=ib;i++)K.push(L[i]);}else{for(var j=ia-(first?0:1);j>=ib;j--)K.push(L[j]);}
  var C=mautCls();return K.map(function(k){var m=mautOf(k),p=C.filter(function(c){return m[c[0]];}).map(function(c){var s=mautSt(m[c[0]]);return {c:c[1].replace(' / Kleinbus','').replace(' über 3,5 t',''),t:s[1],a:s[2]==='a'};});
   return p.length||m.n?{k:k,n:LI[k]?LI[k].n:k,p:p,note:m.n||'',act:p.some(function(x){return x.a;})}:null;}).filter(Boolean);}
+
+/* ===== Geteilter Link aktualisiert sich automatisch: nach Änderungen in der App (eigene oder aus der Mappe) wird die Web-Version im Hintergrund neu verschlüsselt hochgeladen. ===== */
+var RBA={dirty:false,last:0,busy:false,act:0,msg:''};
+async function rbHash(t){try{var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return rbB64u(new Uint8Array(d)).slice(0,22);}catch(e){return String(t.length);}}
+function rbStrip(h){return h.replace(/<footer>Stand [^·]*·/,'<footer>');}
+/* beim Teilen: Umfang und Optionen am Link merken */
+var _rbaPub=rbPublish;rbPublish=async function(html){var cur=await _rbaPub.apply(this,arguments);try{var L=rbLinks(),k=rbLinkKey();if(L[k]){L[k].opt=JSON.parse(JSON.stringify(pdfOpt()));L[k].kv=PDFO.kv||false;L[k].kvSel=(PDFO.kvSel||[]).slice();L[k].h=await rbHash(rbStrip(html));L[k].auto=new Date().toISOString();rbLinksSave(L);cur=L[k];}}catch(e){}return cur;};
+async function rbUpload(cur,html){var key=await crypto.subtle.importKey('raw',rbUnhex(cur.k),'AES-GCM',false,['encrypt']),iv=rbRand(12),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(html))),all=new Uint8Array(12+ct.length);all.set(iv,0);all.set(ct,12);
+ return rbRpc('rb_freigabe_speichern',{p_id:cur.id,p_token:cur.t,p_inhalt:'v1:'+rbB64(all)});}
+/* Links dieser Tour bzw. dieses Landes (gleiches Jahr) */
+function rbaKeys(){var L=rbLinks(),y=String(S.date||'').slice(0,4),r=regionOf()||'',t=S.tour||'';return Object.keys(L).filter(function(k){var p=k.split('|'),c=L[k];if(!c||!c.id||!/^[0-9a-f]{64}$/.test(c.k||''))return false;return p[0]==='tour'?(p[1]===r&&p[2]===t&&p[3]===y):(p[0]==='kv'&&p[1]===r&&p[3]===y);});}
+function rbaIdle(){var a=document.activeElement;return !(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&Date.now()-RBA.act>(RBA.hidden?0:15000);}
+async function rbaRun(force){if(RBA.busy||!navigator.onLine)return;if((typeof KVON!=='undefined'&&KVON)||(typeof BRD!=='undefined'&&BRD>0))return;
+ var ks=rbaKeys();if(!ks.length){RBA.dirty=false;return;}if(!force&&!rbaIdle())return;
+ RBA.busy=true;RBA.dirty=false;var L=rbLinks(),saveKv=PDFO.kv,saveSel=PDFO.kvSel,n=0;
+ try{for(var i=0;i<ks.length;i++){var k=ks[i],cur=L[k];if(cur.kv&&!force&&!rbaIdle())continue;
+   PDFO.kv=cur.kv||false;PDFO.kvSel=cur.kvSel||saveSel;
+   var opt=Object.assign(pdfOpt(),cur.opt||{}),html=await buildRoadbookHtml(opt),h=await rbHash(rbStrip(html));
+   PDFO.kv=saveKv;PDFO.kvSel=saveSel;
+   if(h===cur.h)continue;
+   var id=await rbUpload(cur,html);if(id&&id!==cur.id)cur.id=id;cur.h=h;cur.d=new Date().toISOString();cur.auto=cur.d;L[k]=cur;n++;}
+  if(n){rbLinksSave(L);RBA.msg='';try{rbLinkDraw();}catch(e){}}}
+ catch(e){RBA.msg='Automatische Aktualisierung gerade nicht möglich, neuer Versuch folgt.';RBA.dirty=true;try{rbLinkDraw();}catch(x){}}
+ finally{PDFO.kv=saveKv;PDFO.kvSel=saveSel;RBA.busy=false;}}
+function rbaMark(){RBA.dirty=true;RBA.last=Date.now();}
+var _rbaT=touch;touch=function(){var r=_rbaT.apply(this,arguments);if(!(typeof KVON!=='undefined'&&KVON))rbaMark();return r;};
+var _rbaR=remoteChange;remoteChange=function(){var r=_rbaR.apply(this,arguments);rbaMark();return r;};
+['input','keydown','pointerdown'].forEach(function(ev){document.addEventListener(ev,function(){RBA.act=Date.now();},true);});
+setInterval(function(){if(RBA.dirty&&Date.now()-RBA.last>20000)rbaRun(false);},15000);
+document.addEventListener('visibilitychange',function(){RBA.hidden=document.hidden;if(document.hidden&&RBA.dirty)rbaRun(true);});
+/* Hinweis am Link */
+var _rbaDraw=rbLinkDraw;rbLinkDraw=function(){_rbaDraw.apply(this,arguments);var host=$('rbLinkBox'),cur=rbLinks()[rbLinkKey()];if(!host||!cur)return;var m=host.querySelector('.stm');if(!m)return;
+ m.textContent='Aktualisiert sich automatisch, sobald du etwas änderst. Stand '+new Date(cur.d).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+'. Wird am 01.01. automatisch gelöscht.'+(RBA.msg?' '+RBA.msg:'');};
 
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
