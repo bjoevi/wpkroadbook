@@ -948,6 +948,19 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 .mts.g{border-color:#2f8f5b;background:#eef8f2}.mts.a{border-color:#c98a00;background:#fff6e0;font-weight:600}
 @media (prefers-color-scheme:dark){.mts.g{background:#173025}.mts.a{background:#3a2f17}}
 .mtchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.mtchip{border-radius:10px;padding:5px 10px;font-weight:700;font-size:14px;background:var(--soft,#e9f3ee)}.mtchip small{display:block;font-weight:400;font-size:11px;opacity:.75}.mtchip.a{background:#fff3dc;color:#7a4f00}.mtchip.o,.mtchip.n{background:none;border:1px solid var(--line,#d5dfda)}
+.ocrslot{margin:6px 0}.ocrgo{display:inline-flex;align-items:center;gap:6px}.ocrgo .ico{width:16px;height:16px}
+.ocrb{position:relative;display:flex;flex-direction:column;gap:2px;background:var(--soft,#e9f3ee);border-radius:10px;padding:7px 10px;overflow:hidden;font-size:14px}.ocrb span{font-size:12px;opacity:.8}
+.ocrb.run{flex-direction:row;align-items:center;gap:8px}.ocrb.run i{position:absolute;left:0;bottom:0;height:3px;background:var(--accent,#1c5c45);transition:width .3s}
+.ocrsp{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ocrr .8s linear infinite;flex:none}@keyframes ocrr{to{transform:rotate(360deg)}}
+.ocract{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ocrdlg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 0 0}
+.ocrin{background:var(--card,#fff);color:inherit;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+@media (min-width:700px){.ocrdlg{align-items:center}.ocrin{border-radius:18px}}
+.ocrhd{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:4px}
+.ocrg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ocrg input,.ocrg select{width:100%!important}
+.ocrpos{border:1px solid var(--line,#d5dfda);border-radius:12px;margin:12px 0;padding:8px 12px}.ocrpos .chk{display:grid!important;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:4px 0}
+.ocrtx{white-space:pre-wrap;font-size:12px;background:var(--soft,#f1f5f3);border-radius:8px;padding:8px;max-height:240px;overflow:auto}
+.ocrft{position:sticky;bottom:0;background:var(--card,#fff);padding-top:10px}.ocrft .primary{width:100%}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -3611,6 +3624,7 @@ async function abPdf(){
       cap(p2,PW2,PH2,eps.length>1?wa('Anlage '+(bi+1)+' von '+BL.length+' · '+c.pos+' · Seite '+(j+1)+' von '+eps.length):t1,t2);});
     }catch(err){var fp=doc.addPage([595.28,841.89]);cap(fp,595.28,841.89,t1,t2);fp.drawText(wa('Die PDF-Datei „'+bm.name+'“ konnte nicht eingefügt werden (evtl. geschützt oder beschädigt).'),{x:MG,y:841.89-MG-60,size:10,font:F,color:red});fp.drawText(wa('Bitte den Beleg separat einreichen.'),{x:MG,y:841.89-MG-74,size:10,font:F,color:ink});}
    }
+   if(bm.ocr&&bm.ocr.de&&bm.ocr.l!=='de'&&typeof ocrTransPage==='function'){try{ocrTransPage(doc,P0,F,B,bm,'Anlage '+(bi+1)+' · '+c.pos,{MG:MG});}catch(e){}}
   }
  }
  return await doc.save();
@@ -7134,6 +7148,182 @@ document.addEventListener('visibilitychange',function(){RBA.hidden=document.hidd
 /* Hinweis am Link */
 var _rbaDraw=rbLinkDraw;rbLinkDraw=function(){_rbaDraw.apply(this,arguments);var host=$('rbLinkBox'),cur=rbLinks()[rbLinkKey()];if(!host||!cur)return;var m=host.querySelector('.stm');if(!m)return;
  m.textContent='Aktualisiert sich automatisch, sobald du etwas änderst. Stand '+new Date(cur.d).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+'. Wird am 01.01. automatisch gelöscht.'+(RBA.msg?' '+RBA.msg:'');};
+
+/* ===== Belege auslesen: Texterkennung im Browser (Tesseract, kostenlos), Sprache erkennen,
+   Übersetzung ins Deutsche (Chrome-Übersetzer auf dem Gerät, sonst Stichwort-Übersetzung), Beträge und Positionen in die Abrechnung.
+   Nichts verlässt das Gerät außer dem Laden der Programmbibliothek und der Sprachdaten (jsDelivr). ===== */
+LIBS.ocr=['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js','Tesseract'];
+var OLANG={sq:{n:'Albanisch',t:'sqi',c:'ALL'},ro:{n:'Rumänisch',t:'ron',c:'RON'},hu:{n:'Ungarisch',t:'hun',c:'HUF'},bg:{n:'Bulgarisch',t:'bul',c:'EUR'},uk:{n:'Ukrainisch',t:'ukr',c:'UAH'},pl:{n:'Polnisch',t:'pol',c:'PLN'},de:{n:'Deutsch',t:'deu',c:'EUR'}};
+var OCC={AL:'sq',RO:'ro',MD:'ro',HU:'hu',BG:'bg',UA:'uk',PL:'pl',DE:'de',AT:'de'};
+var OCR={busy:false,q:[],prog:{},msg:{},cb:null,w:{}};
+function oRegionLangs(){var L=(LIREG[regionOf()]||[]).map(function(c){return OCC[c];}).filter(Boolean),o=[];L.forEach(function(l){if(o.indexOf(l)<0)o.push(l);});if(o.indexOf('de')<0)o.unshift('de');if(o.length<2)o=['de','ro','hu','bg'];return o.slice(0,4);}
+async function oWorker(langs){var k=langs.map(function(l){return OLANG[l].t;}).join('+');if(OCR.w[k])return OCR.w[k];
+ var T=await needLib('ocr');OCR.w[k]=T.createWorker(langs.map(function(l){return OLANG[l].t;}),1,{logger:function(m){if(OCR.cb&&m&&typeof m.progress==='number')OCR.cb(m.status,m.progress);}});
+ try{return await OCR.w[k];}catch(e){delete OCR.w[k];throw new Error('Texterkennung konnte nicht geladen werden. Bitte Internetverbindung prüfen.');}}
+/* Bild vorbereiten: Graustufen, Kontrast strecken, kleine Bilder vergrößern */
+function oPrep(src){var w=src.width||src.naturalWidth,h=src.height||src.naturalHeight,s=w<1400?Math.min(2.2,1400/w):Math.min(1,2600/w),cv=document.createElement('canvas');cv.width=Math.round(w*s);cv.height=Math.round(h*s);
+ var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(src,0,0,cv.width,cv.height);
+ try{var d=c.getImageData(0,0,cv.width,cv.height),p=d.data,hist=new Uint32Array(256),n=p.length/4;for(var i=0;i<p.length;i+=4){var g=(p[i]*0.299+p[i+1]*0.587+p[i+2]*0.114)|0;p[i]=g;hist[g]++;}
+  var lo=0,hi=255,acc=0;for(lo=0;lo<255;lo++){acc+=hist[lo];if(acc>n*0.02)break;}acc=0;for(hi=255;hi>0;hi--){acc+=hist[hi];if(acc>n*0.02)break;}var r=Math.max(1,hi-lo);
+  for(var j=0;j<p.length;j+=4){var v=Math.max(0,Math.min(255,(p[j]-lo)*255/r));p[j]=p[j+1]=p[j+2]=v;}c.putImageData(d,0,0);}catch(e){}
+ return cv;}
+async function oRecognize(cv,langs,cb){var w=await oWorker(langs);OCR.cb=cb;try{var r=await w.recognize(cv);return (r&&r.data&&r.data.text)||'';}finally{OCR.cb=null;}}
+/* Quelle des Belegs als Liste von Seiten: {cv} zum Erkennen oder {text} aus der PDF-Textebene */
+async function oPages(b){var o=await bGet(b.id);if(!o||!o.data)throw new Error('Die Datei ist in diesem Browser nicht vorhanden.');
+ if(b.type==='pdf'){var f=new Blob([o.data],{type:'application/pdf'});f.arrayBuffer=f.arrayBuffer||function(){return Promise.resolve(o.data);};
+  var P=await lpPdfPages(f,function(){});return P.slice(0,3).map(function(p){if(p.lines&&p.chars>25)return {text:p.lines.map(function(l){return l.t.map(function(t){return t.s;}).join(' ');}).join('\n')};return {cv:p.cv};});}
+ var u=URL.createObjectURL(new Blob([o.data],{type:o.mime||'image/jpeg'}));try{var im=await new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=function(){rej(new Error('Bild kann nicht gelesen werden'));};i.src=u;});return [{cv:oPrep(im)}];}finally{setTimeout(function(){URL.revokeObjectURL(u);},2000);}}
+/* Sprache erkennen */
+function oDetect(t){var s=String(t||''),cyr=(s.match(/[Ѐ-ӿ]/g)||[]).length,lat=(s.match(/[A-Za-zÀ-ɏ]/g)||[]).length;
+ if(cyr>lat*0.5&&cyr>15){var u=(s.match(/[іїєґІЇЄҐ]/g)||[]).length*3+(s.match(/(сума|разом|дякуємо|грн|пдв|решта|готівка|картка|чек)/gi)||[]).length*2,g=(s.match(/[ъЪ]/g)||[]).length*2+(s.match(/(общо|ддс|лв|касов|бон|благодар|в брой|ресто|еик)/gi)||[]).length*2;return u>g?'uk':'bg';}
+ var sc={sq:0,ro:0,hu:0,pl:0,de:0},add=function(l,re,w){sc[l]+=(s.match(re)||[]).length*w;};
+ add('sq',/[ëË]/g,3);add('sq',/[çÇ]/g,1);add('sq',/\b(tvsh|nipt|totali|shuma|lek[ëe]?|fatura|faleminderit|blerës|shitës|çmimi|sasia)\b/gi,4);
+ add('ro',/[ăĂșȘşŞțȚţŢ]/g,3);add('ro',/[âÂîÎ]/g,1);add('ro',/\b(tva|bon fiscal|lei|cif|cui|numerar|rest|total de plat[ăa]|motorin[ăa]|mul[țt]umim|cazare)\b/gi,4);
+ add('hu',/[őŐűŰ]/g,4);add('hu',/[áéíóöüúÁÉÍÓÖÜÚ]/g,0.5);add('hu',/\b(áfa|afa|összesen|osszesen|fizetend[őo]|nyugta|számla|szamla|készpénz|keszpenz|ft|adószám|végösszeg)\b/gi,4);
+ add('pl',/[ąĄćĆęĘłŁńŃśŚźŹżŻ]/g,3);add('pl',/\b(ptu|paragon|razem|suma|pln|zł|zl|nip|gotówka|reszta|do zapłaty|sprzedaż)\b/gi,4);
+ add('de',/[äÄöÖüÜß]/g,1);add('de',/\b(summe|mwst|gesamt|bar|danke|rechnung|quittung|betrag|ust)\b/gi,4);
+ var best='de',bv=-1;Object.keys(sc).forEach(function(k){if(sc[k]>bv){bv=sc[k];best=k;}});return bv>0?best:'de';}
+/* Zahlen */
+function oNum(tok){var s=String(tok).replace(/[\s '’]/g,''),neg=/^-/.test(s);s=s.replace(/^-/,'');var lc=s.lastIndexOf(','),ld=s.lastIndexOf('.'),k=Math.max(lc,ld);
+ if(k>=0){var dec=s.slice(k+1),intp=s.slice(0,k);if(dec.length===3&&!(lc>=0&&ld>=0))return parseFloat((neg?'-':'')+(intp+dec).replace(/[.,]/g,''));if(dec.length>2)return NaN;s=intp.replace(/[.,]/g,'')+'.'+dec;}
+ var v=parseFloat(s);return isNaN(v)?NaN:(neg?-v:v);}
+var ORE_AMT=/-?\d{1,3}(?:[ . '’]\d{3})+(?:[.,]\d{1,2})?(?!\d)|-?\d+[.,]\d{2}(?!\d)|-?\d+(?!\d)/g;
+function oAmts(line){var o=[],m;ORE_AMT.lastIndex=0;while((m=ORE_AMT.exec(line))){var v=oNum(m[0]);if(!isNaN(v))o.push({v:v,dec:/[.,]\d{1,2}$/.test(m[0]),i:m.index,s:m[0]});}return o;}
+var ORE_TOT=/(total|totali|summe|gesamt|össz|ossz|fizetend|végösszeg|vegosszeg|общо|обща сума|всичко|сума|разом|до сплати|suma|razem|do zap|shuma|de plat|betrag)/i,
+ ORE_TAX=/(tva|áfa|afa\b|ддс|пдв|ptu|vat|tvsh|mwst|ust\b|steuer|baza|bază|netto|nett[oó])/i,
+ ORE_PAY=/(card|kart|kártya|картк|карта|cash|numerar|készpénz|keszpenz|в брой|готівк|gotówk|kesh|\brest\b|visszaj|ресто|решта|reszta|change|bar\b|plat[ăa] cu|płatno)/i;
+function oCurOf(t,lang){var s=String(t),c={RON:/\b(RON|LEI|lei|Lei)\b/g,MDL:/\bMDL\b/g,HUF:/\b(HUF|Ft|FT)\b/g,BGN:/(\bBGN\b|лв\.?)/g,UAH:/(\bUAH\b|грн\.?|₴)/g,PLN:/(\bPLN\b|zł|\bzl\b)/g,ALL:/(\bALL\b|\b[Ll]ek[ëe]?\b|\bLEK\b)/g,EUR:/(\bEUR\b|€|\bevro\b|\bевро\b)/g},best='',bv=0;
+ Object.keys(c).forEach(function(k){var n=(s.match(c[k])||[]).length;if(n>bv){bv=n;best=k;}});
+ if(best==='RON'&&regionOf()==='Moldawien')best='MDL';if(!best)best=lang==='ro'&&regionOf()==='Moldawien'?'MDL':(OLANG[lang]||OLANG.de).c;return best;}
+function oDate(t){var s=String(t),m,best='';var re=/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})\b|\b(20\d{2})[.\/-](\d{1,2})[.\/-](\d{1,2})\b/g;
+ while((m=re.exec(s))){var y,mo,d;if(m[4]){y=+m[4];mo=+m[5];d=+m[6];}else{d=+m[1];mo=+m[2];y=+m[3];if(y<100)y+=2000;}if(y<2015||y>2035||mo<1||mo>12||d<1||d>31)continue;best=y+'-'+(mo<10?'0':'')+mo+'-'+(d<10?'0':'')+d;break;}return best;}
+var OART=[['Diesel',/(diesel|motorin|g[áa]zolaj|дизел|nafta|naft[ëe]|olej nap|\bON\b|\bДП\b|дизельне)/i],['AdBlue',/adblue/i],['Benzin',/(benzin|бензин|benzyn|super ?95|95 ?e)/i],
+ ['Hotel',/(hotel|cazare|sz[áa]ll[áa]s|нощувк|хотел|готел|akomodim|nocleg|проживан|pensiun|panzi[óo])/i],['PKW Vignette',/(vignet|vinjet|rovinieta|matrica|винетк|віньєт|winiet)/i],
+ ['LKW Streckenmaut',/(toll|\bmaut|peaj|[úu]td[íi]j|тол такс|пътна такса|myto|opłata drogowa|hu-go|tollpass)/i],['Parkgebühr',/(parking|parcare|parkol|паркинг|parkim|parkowanie)/i],
+ ['Fähre',/(ferry|feribot|\bkomp\b|ферибот|traget|prom\b)/i],['Verpflegung',/(restaurant|restaurant|[ée]tterem|ресторант|ресторан|kafe|caf[ée]|кафе|pizza|bistro|piekarn|brutar|pek[aá]rs|bufet|market|magazin|cumpăr|élelmiszer)/i]];
+function oParse(text,lang){var L=String(text||'').split(/\r?\n/).map(function(l){return l.replace(/\s+/g,' ').trim();}).filter(function(l){return l.length>1;});
+ var tot=null,cand=[],all=[];
+ L.forEach(function(l,i){var A=oAmts(l).filter(function(a){return a.dec||Math.abs(a.v)>=10;});if(!A.length)return;var last=A[A.length-1];all.push(last.v);
+  if(ORE_TOT.test(l)&&!ORE_TAX.test(l)&&!/sub/i.test(l))cand.push({v:last.v,i:i});});
+ if(cand.length){cand.sort(function(a,b){return b.v-a.v||b.i-a.i;});tot=cand[0].v;}else if(all.length){tot=Math.max.apply(null,all.filter(function(v){return v>0&&v<1e7;}));if(!isFinite(tot))tot=null;}
+ var cur=oCurOf(text,lang),nodec=cur==='HUF'||cur==='ALL',pos=[],prev=null;
+ var clean=function(x){return x.replace(/\b\d+(?:[.,]\d+)?\s*(?:l|L|kg|buc|db|шт|szt|pcs|ks|copë)?\.?\s*[x×*]\s*\d+(?:[.,]\d+)?\b/g,'').replace(/[\d.,\s=:*x×-]+$/,'').replace(/\s\d+(?:[.,]\d+)?\s*(?:l|L|kg|buc|db|шт|szt|pcs|ks)\.?$/,'').replace(/\s{2,}/g,' ').trim();};
+ L.forEach(function(l){var letters=(l.match(/[A-Za-z\u00C0-\u024F\u0400-\u04FF]/g)||[]).length;
+  if(ORE_TOT.test(l)||ORE_TAX.test(l)||ORE_PAY.test(l)||/(ad[óo]sz|\bnip\b|\bcif\b|\bcui\b|еик|ндс|nipt|\btel\b|телефон|iban)/i.test(l)||oDate(l)){prev=null;return;}var A=oAmts(l),last=A[A.length-1];
+  if(letters<=2){if(last&&(last.dec||nodec)&&prev){prev.v=last.v;prev=null;}return;}
+  if(!last){prev={t:clean(l),v:null,i:pos.length};pos.push(prev);return;}
+  if(!last.dec&&!(nodec&&Math.abs(last.v)>=10)){prev=null;return;}
+  var name=clean(l.slice(0,last.i));if((name.match(/[A-Za-z\u00C0-\u024F\u0400-\u04FF]/g)||[]).length<3){prev=null;return;}
+  if(tot!=null&&Math.abs(last.v)>Math.abs(tot)+0.01){prev=null;return;}
+  var it={t:name.slice(0,70),v:last.v};pos.push(it);prev=/[x×*]\s*\d+(?:[.,]\d+)?\s*$/.test(l.slice(0,last.i+last.s.length))?it:null;});
+ pos=pos.filter(function(x){return x.v!=null&&x.t;});
+ pos=pos.slice(0,25);
+ var nr='',m=/(?:bon|nr\.?|no\.?|№|chitan|бон|чек|paragon|fatura|kupon|sz[áa]mla|nyugta|rechnung|beleg)[^\d\n]{0,14}(\d[\d\/-]{2,})/i.exec(text);if(m)nr=m[1];
+ var vend='';for(var i=0;i<Math.min(L.length,6);i++){var x=L[i];if((x.match(/[A-Za-zÀ-ɏЀ-ӿ]/g)||[]).length>=4&&!ORE_TOT.test(x)&&!/\d{2}[.\/]\d{2}[.\/]\d{2}/.test(x)){vend=x.slice(0,60);break;}}
+ var art='';for(var k=0;k<OART.length;k++)if(OART[k][1].test(text)){art=OART[k][0];break;}
+ return {tot:tot,cur:cur,date:oDate(text),nr:nr,vend:vend,art:art,pos:pos};}
+/* Übersetzung: Chrome-Übersetzer auf dem Gerät, sonst Stichwörter */
+var OGL={
+ sq:[['totali','Gesamt'],['shuma','Betrag'],['fatura','Rechnung'],['kupon','Kassenbon'],['tvsh','MwSt.'],['çmimi','Preis'],['sasia','Menge'],['pagesa','Zahlung'],['paguar','bezahlt'],['kesh','bar'],['kartë','Karte'],['naftë','Diesel'],['benzinë','Benzin'],['lekë','Lek'],['faleminderit','Danke'],['nipt','Steuernummer'],['blerës','Käufer'],['shitës','Verkäufer'],['data','Datum'],['ora','Uhrzeit'],['ujë','Wasser'],['dhoma','Zimmer'],['nata','Nacht'],['akomodim','Unterkunft']],
+ ro:[['total de plată','zu zahlen'],['total de plata','zu zahlen'],['bon fiscal','Kassenbon'],['factură','Rechnung'],['factura','Rechnung'],['data','Datum'],['ora','Uhrzeit'],['tva','MwSt.'],['cantitate','Menge'],['preț','Preis'],['pret','Preis'],['numerar','bar'],['rest','Wechselgeld'],['motorină','Diesel'],['motorina','Diesel'],['benzină','Benzin'],['cazare','Unterkunft'],['cameră','Zimmer'],['mulțumim','Danke'],['multumim','Danke'],['taxă','Gebühr'],['rovinieta','Vignette'],['peaj','Maut'],['parcare','Parken']],
+ hu:[['összesen','Gesamt'],['fizetendő','zu zahlen'],['végösszeg','Endsumme'],['nyugta','Quittung'],['számla','Rechnung'],['dátum','Datum'],['áfa','MwSt.'],['mennyiség','Menge'],['egységár','Einzelpreis'],['készpénz','bar'],['bankkártya','Bankkarte'],['gázolaj','Diesel'],['visszajáró','Wechselgeld'],['szállás','Unterkunft'],['szoba','Zimmer'],['köszönjük','Danke'],['adószám','Steuernummer'],['útdíj','Maut'],['parkolás','Parken']],
+ bg:[['общо','Gesamt'],['обща сума','Gesamtsumme'],['сума','Betrag'],['касов бон','Kassenbon'],['фактура','Rechnung'],['дата','Datum'],['час','Uhrzeit'],['ддс','MwSt.'],['количество','Menge'],['цена','Preis'],['в брой','bar'],['карта','Karte'],['дизел','Diesel'],['бензин','Benzin'],['ресто','Wechselgeld'],['нощувка','Übernachtung'],['стая','Zimmer'],['благодарим','Danke'],['еик','Firmennummer'],['винетка','Vignette']],
+ uk:[['до сплати','zu zahlen'],['разом','Gesamt'],['сума','Betrag'],['чек','Kassenbon'],['рахунок','Rechnung'],['дата','Datum'],['час','Uhrzeit'],['пдв','MwSt.'],['кількість','Menge'],['ціна','Preis'],['готівка','bar'],['картка','Karte'],['дизельне паливо','Diesel'],['бензин','Benzin'],['решта','Wechselgeld'],['проживання','Unterkunft'],['дякуємо','Danke']],
+ pl:[['do zapłaty','zu zahlen'],['razem','Gesamt'],['suma','Summe'],['paragon fiskalny','Kassenbon'],['paragon','Kassenbon'],['faktura','Rechnung'],['data','Datum'],['godzina','Uhrzeit'],['ptu','MwSt.'],['ilość','Menge'],['cena','Preis'],['gotówka','bar'],['karta','Karte'],['olej napędowy','Diesel'],['benzyna','Benzin'],['reszta','Wechselgeld'],['nocleg','Übernachtung'],['pokój','Zimmer'],['dziękujemy','Danke'],['opłata','Gebühr']]};
+function oGloss(text,l){var G=(OGL[l]||[]).slice().sort(function(a,b){return b[0].length-a[0].length;});var out=String(text||'');
+ G.forEach(function(g){var re=new RegExp('(^|[^\\p{L}])('+g[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=$|[^\\p{L}])','giu');out=out.replace(re,function(_,p){return p+g[1];});});return out;}
+async function oTranslate(text,l,interactive){if(!text||l==='de')return {t:text||'',m:'de'};
+ var TO=function(p,ms){return Promise.race([p,new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'));},ms);})]);};
+ try{if('Translator' in self){var av=await TO(Translator.availability({sourceLanguage:l,targetLanguage:'de'}),4000);
+  if(av==='available'||(interactive&&(av==='downloadable'||av==='downloading'))){var tr=await TO(Translator.create({sourceLanguage:l,targetLanguage:'de'}),interactive?180000:15000);var lines=String(text).split('\n'),out=[];
+   for(var i=0;i<lines.length;i+=25){var chunk=lines.slice(i,i+25).join('\n');out.push(chunk.trim()?await TO(tr.translate(chunk),30000):chunk);}try{tr.destroy&&tr.destroy();}catch(e){}return {t:out.join('\n'),m:'ki'};}}}catch(e){}
+ return {t:oGloss(text,l),m:'glossar'};}
+function oCanTr(l){return l!=='sq'&&('Translator' in self);}
+/* Ablauf für einen Beleg */
+async function ocrRun(id,forceLang){var b=ab.belege.find(function(x){return x.id===id;});if(!b)return;
+ OCR.prog[id]=0.01;OCR.msg[id]='Wird vorbereitet …';ocrPaint(id);
+ try{var P=await oPages(b),txt=[],langs=forceLang?[forceLang]:oRegionLangs();
+  var cb=function(st,p){OCR.prog[id]=Math.max(0.02,p);OCR.msg[id]=/load|initializ/i.test(st)?'Sprachdaten werden geladen …':'Text wird erkannt …';ocrPaint(id);};
+  for(var i=0;i<P.length;i++){if(P[i].text)txt.push(P[i].text);else txt.push(await oRecognize(P[i].cv,langs,cb));}
+  var text=txt.join('\n'),lang=forceLang||oDetect(text);
+  if(!forceLang&&langs.indexOf(lang)<0&&P.some(function(p){return p.cv;})){OCR.msg[id]=OLANG[lang].n+' erkannt, wird genauer gelesen …';ocrPaint(id);txt=[];
+   for(var j=0;j<P.length;j++){if(P[j].text)txt.push(P[j].text);else txt.push(await oRecognize(P[j].cv,[lang],cb));}text=txt.join('\n');}
+  if(text.replace(/\s/g,'').length<8)throw new Error('Auf dem Beleg wurde kein Text erkannt. Bitte ein schärferes Foto machen.');
+  var p=oParse(text,lang);OCR.msg[id]='Wird übersetzt …';ocrPaint(id);var tr=await oTranslate(text,lang,false);
+  b.ocr={l:lang,text:text.slice(0,6000),de:tr.t.slice(0,6000),dm:tr.m,tot:p.tot,cur:p.cur,date:p.date,nr:p.nr,vend:p.vend,art:p.art,pos:p.pos,at:Date.now()};
+  delete OCR.prog[id];delete OCR.msg[id];abSave();drawAbrKeep();}
+ catch(e){delete OCR.prog[id];OCR.msg[id]='err:'+(e.message||e);ocrPaint(id);}}
+function ocrQueue(ids){ids.forEach(function(i){if(OCR.q.indexOf(i)<0)OCR.q.push(i);});ocrNext();}
+async function ocrNext(){if(OCR.busy)return;var id=OCR.q.shift();if(!id)return;OCR.busy=true;try{await ocrRun(id);}finally{OCR.busy=false;setTimeout(ocrNext,50);}}
+/* Anzeige in der Belegkarte */
+function fmtA(v,c){return v==null||isNaN(v)?'–':v.toLocaleString('de-DE',{minimumFractionDigits:c==='HUF'||c==='ALL'?0:2,maximumFractionDigits:2})+' '+c;}
+function ocrBox(b){var id=b.id;
+ if(OCR.prog[id]!=null)return '<div class="ocrb run"><span class="ocrsp"></span><span>'+esc(OCR.msg[id]||'Wird gelesen …')+' '+Math.round(OCR.prog[id]*100)+' %</span><i style="width:'+Math.round(OCR.prog[id]*100)+'%"></i></div>';
+ if(OCR.q.indexOf(id)>=0)return '<div class="ocrb run"><span>Wartet auf das Auslesen …</span></div>';
+ var er=OCR.msg[id]&&OCR.msg[id].indexOf('err:')===0?'<p class="small err">'+esc(OCR.msg[id].slice(4))+'</p>':'';
+ if(!b.ocr)return er+'<button type="button" class="mini ocrgo" data-ocr="'+id+'">'+i2('scan')+'Beleg auslesen</button>';
+ var o=b.ocr,ln=OLANG[o.l]?OLANG[o.l].n:o.l;
+ return er+'<div class="ocrb"><b>'+esc(fmtA(o.tot,o.cur))+'</b><span>'+esc([ln,o.date?dde(o.date):'',o.pos&&o.pos.length?o.pos.length+(o.pos.length===1?' Position':' Positionen'):''].filter(Boolean).join(' · '))+'</span></div>'
+  +'<div class="ocract"><button type="button" class="mini primary" data-ocrtake="'+id+'">Prüfen und übernehmen</button>'+(o.l!=='de'?'<button type="button" class="mini" data-ocrpdf="'+id+'">Übersetzung (PDF)</button>':'')+'</div>';}
+function ocrPaint(id){var c=document.querySelector('.bcard[data-bid="'+id+'"] .ocrslot');if(c)c.innerHTML=ocrBox(ab.belege.find(function(x){return x.id===id;})||{id:id});}
+if(!I2.scan)I2.scan='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9h10M7 12h10M7 15h6';
+var _ocrDB=drawBelege;drawBelege=function(){var h=_ocrDB.apply(this,arguments);
+ return h.replace(/<div><button type="button" class="mini" data-bdel="([^"]+)"/g,function(m,id){var b=ab.belege.find(function(x){return x.id===id;});return '<div class="ocrslot">'+(b?ocrBox(b):'')+'</div>'+m;});};
+/* nach dem Hinzufügen automatisch auslesen */
+var _ocrAdd=bAddFiles;bAddFiles=async function(){var before={};ab.belege.forEach(function(b){before[b.id]=1;});var r=await _ocrAdd.apply(this,arguments);
+ var neu=ab.belege.filter(function(b){return !before[b.id]&&!b.ocr;}).map(function(b){return b.id;});if(neu.length)ocrQueue(neu);return r;};
+/* Prüfen und übernehmen */
+function oNextNr(){var n=0;ab.rows.forEach(function(r){var v=parseInt(r.beleg,10);if(!isNaN(v)&&v>n)n=v;});return n+1;}
+function oKurs(c){if(c==='EUR')return 1;var f=ABR_CUR.find(function(x){return x[0]===c;});if(f&&f[1])return f[1];var r=ab.rows.slice().reverse().find(function(x){return curOf(x)===c&&x.kurs;});return r?r.kurs:'';}
+function ocrDlg(id){var b=ab.belege.find(function(x){return x.id===id;});if(!b||!b.ocr)return;var o=b.ocr,ex=b.pos&&ab.rows.find(function(r){return r.id===b.pos;});
+ var d=document.createElement('div');d.className='ocrdlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Beleg prüfen');
+ var lsel=Object.keys(OLANG).map(function(k){return '<option value="'+k+'"'+(k===o.l?' selected':'')+'>'+OLANG[k].n+'</option>';}).join('');
+ d.innerHTML='<div class="ocrin"><div class="ocrhd"><b>Beleg prüfen</b><button type="button" class="mini" data-ocx>Schließen</button></div>'
+  +'<p class="small mute">Bitte die erkannten Werte prüfen. Texterkennung kann sich bei Fotos irren.</p>'
+  +'<div class="ocrg"><div><label for="oc-d">Datum</label><input id="oc-d" type="date" value="'+esc(o.date||'')+'"></div><div><label for="oc-nr">Beleg-Nr.</label><input id="oc-nr" value="'+esc(ex?ex.beleg:oNextNr())+'">'+(o.nr?'<span class="small mute">Nummer auf dem Beleg: '+esc(o.nr)+'</span>':'')+'</div>'
+  +'<div><label for="oc-a">Art</label><input id="oc-a" list="abrart" value="'+esc(o.art||'')+'"></div><div><label for="oc-b">Bezeichnung</label><input id="oc-b" value="'+esc(o.vend||'')+'"></div>'
+  +'<div><label for="oc-v">Betrag</label><input id="oc-v" inputmode="decimal" value="'+esc(o.tot!=null?String(o.tot).replace('.',','):'')+'"></div><div><label for="oc-c">Währung</label><select id="oc-c">'+ABR_CUR.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===o.cur?' selected':'')+'>'+c[0]+'</option>';}).join('')+'</select></div></div>'
+  +(o.pos&&o.pos.length?'<fieldset class="ocrpos"><legend>Erkannte Positionen</legend>'+o.pos.map(function(p,i){return '<label class="chk"><input type="checkbox" data-op="'+i+'" checked><span>'+esc(o.l!=='de'?oGloss(p.t,o.l):p.t)+'</span><b>'+esc(fmtA(p.v,o.cur))+'</b></label>';}).join('')
+   +'<div class="seg" role="group" aria-label="Wie übernehmen"><button type="button" data-om="1" aria-pressed="true">Als eine Position (Summe)</button><button type="button" data-om="n" aria-pressed="false">Angehakte Positionen einzeln</button></div></fieldset>':'')
+  +'<details><summary>Sprache und erkannter Text</summary><label for="oc-l">Sprache des Belegs</label><div class="row"><select id="oc-l">'+lsel+'</select><button type="button" class="mini" data-orelang>Mit dieser Sprache neu lesen</button></div><pre class="ocrtx">'+esc(o.text||'')+'</pre></details>'
+  +(o.l!=='de'?'<details'+(o.de?' open':'')+'><summary>Deutsche Übersetzung</summary><p class="small mute">'+(o.dm==='ki'?'Übersetzt auf diesem Gerät (Chrome-Übersetzer).':'Nur Stichwörter übersetzt.'+(oCanTr(o.l)?' Für eine vollständige Übersetzung „Vollständig übersetzen“ tippen.':(o.l==='sq'?' Albanisch kann dieser Browser nicht übersetzen.':' Vollständige Übersetzung gibt es in Chrome am Computer.')))+'</p>'+(o.dm!=='ki'&&oCanTr(o.l)?'<button type="button" class="mini" data-otr>Vollständig übersetzen</button>':'')+'<pre class="ocrtx">'+esc(o.de||'')+'</pre></details>':'')
+  +'<div class="ocrft"><button type="button" class="primary" data-ook>'+(ex?'Position '+(ab.rows.indexOf(ex)+1)+' aktualisieren':'In Abrechnung übernehmen')+'</button></div></div>';
+ document.body.appendChild(d);var mode='1';var f0=d.querySelector('#oc-v');if(f0)f0.focus();
+ function close(){d.remove();}
+ d.addEventListener('click',async function(e){var t=e.target.closest('button');if(e.target===d){close();return;}if(!t)return;
+  if(t.hasAttribute('data-ocx')){close();return;}
+  if(t.dataset.om){mode=t.dataset.om;d.querySelectorAll('[data-om]').forEach(function(x){x.setAttribute('aria-pressed',x===t?'true':'false');});return;}
+  if(t.hasAttribute('data-orelang')){var l=d.querySelector('#oc-l').value;close();OCR.q=OCR.q.filter(function(x){return x!==id;});await ocrRun(id,l);if(b.ocr)ocrDlg(id);return;}
+  if(t.hasAttribute('data-otr')){t.disabled=true;t.textContent='Wird übersetzt …';var r=await oTranslate(o.text,o.l,true);o.de=r.t;o.dm=r.m;abSave();close();ocrDlg(id);return;}
+  if(t.hasAttribute('data-ook')){var g=function(s){return d.querySelector(s).value.trim();},cur=g('#oc-c'),base={datum:g('#oc-d')||new Date().toISOString().slice(0,10),art:g('#oc-a'),cur:cur,kurs:oKurs(cur)};
+   var rows=[];if(mode==='n'&&o.pos&&o.pos.length){d.querySelectorAll('[data-op]').forEach(function(c){if(c.checked){var p=o.pos[+c.dataset.op];rows.push({bez:(o.l!=='de'?oGloss(p.t,o.l):p.t),betrag:String(p.v)});}});}
+   if(!rows.length){var v=oNum(g('#oc-v'));rows.push({bez:g('#oc-b'),betrag:isNaN(v)?'':String(v)});}
+   var nr=g('#oc-nr')||oNextNr(),first=null,info='Aus Beleg ausgelesen'+(o.l!=='de'?' ('+OLANG[o.l].n+')':'')+(o.nr?', Belegnummer '+o.nr:'');
+   rows.forEach(function(x,i){if(i===0&&ex){Object.assign(ex,base,{bez:x.bez,betrag:x.betrag,beleg:ex.beleg||nr});if(!ex.info)ex.info=info;first=ex;return;}
+    var r=Object.assign({id:rid(),t:Date.now()+i,beleg:nr,info:info,tour:bTourSel()?S.tour:''},base,{bez:x.bez,betrag:x.betrag});ab.rows.push(r);if(!first)first=r;});
+   if(first&&!b.pos)b.pos=first.id;abSave();close();drawAbr();toast(rows.length===1?'In die Abrechnung übernommen.':rows.length+' Positionen übernommen.');}});
+ d.addEventListener('keydown',function(e){if(e.key==='Escape')close();});}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-ocr],[data-ocrtake],[data-ocrpdf]');if(!t||!t.closest('#abr'))return;e.preventDefault();
+ if(t.dataset.ocr){delete OCR.msg[t.dataset.ocr];ocrQueue([t.dataset.ocr]);ocrPaint(t.dataset.ocr);return;}
+ if(t.dataset.ocrtake){ocrDlg(t.dataset.ocrtake);return;}
+ if(t.dataset.ocrpdf){ocrPdf(t.dataset.ocrpdf,t);}},true);
+/* Übersetzung als eigenes PDF und als Seite hinter dem Beleg in der Abrechnung */
+function ocrTransPage(doc,P0,F,B,bm,title,o2){var o=bm.ocr;if(!o||o.l==='de'||!o.de)return;var PW=595.28,PH=841.89,MG=(o2&&o2.MG)||42,ink=P0.rgb(0.08,0.12,0.1),mute=P0.rgb(0.4,0.45,0.43),GR=P0.rgb(0.11,0.36,0.27),pg=doc.addPage([PW,PH]),y=PH-MG;
+ var line=function(t,sz,bold,col){var f=bold?B:F,words=wa(t).split(' '),cur='';words.forEach(function(w){var tt=cur?cur+' '+w:w;if(f.widthOfTextAtSize(tt,sz)>PW-2*MG&&cur){pg.drawText(cur,{x:MG,y:y,size:sz,font:f,color:col||ink});y-=sz*1.35;cur=w;}else cur=tt;});if(cur){pg.drawText(cur,{x:MG,y:y,size:sz,font:f,color:col||ink});}y-=sz*1.35;};
+ pg.drawRectangle({x:0,y:PH-6,width:PW,height:6,color:GR});y-=8;line('Übersetzung: '+(title||bm.name),13,true);
+ line('Sprache des Belegs: '+(OLANG[o.l]?OLANG[o.l].n:o.l)+' · '+(o.dm==='ki'?'maschinell übersetzt (Chrome-Übersetzer)':'nur Stichwörter übersetzt')+' · ohne Gewähr, maßgeblich ist der Originalbeleg',8.5,false,mute);y-=4;
+ var kv=[['Erkannter Betrag',fmtA(o.tot,o.cur)],['Datum',o.date?dde(o.date):'–'],['Aussteller',o.vend||'–']];kv.forEach(function(k){line(k[0]+': '+k[1],9.5,false);});y-=6;
+ pg.drawLine({start:{x:MG,y:y+6},end:{x:PW-MG,y:y+6},thickness:0.6,color:mute});y-=4;
+ String(o.de).split('\n').forEach(function(l){if(y<MG+20){pg=doc.addPage([PW,PH]);y=PH-MG;}if(!l.trim()){y-=5;return;}line(l,9.5,false);});}
+async function ocrPdf(id,btn){var b=ab.belege.find(function(x){return x.id===id;});if(!b||!b.ocr)return;if(btn){btn.disabled=true;btn.textContent='PDF wird erstellt …';}
+ try{if(b.ocr.dm!=='ki'&&oCanTr(b.ocr.l)){var r=await oTranslate(b.ocr.text,b.ocr.l,true);if(r.m==='ki'){b.ocr.de=r.t;b.ocr.dm='ki';abSave();}}
+  var P0=await needLib('pdf'),doc=await P0.PDFDocument.create(),F=await doc.embedFont(P0.StandardFonts.Helvetica),B=await doc.embedFont(P0.StandardFonts.HelveticaBold);
+  ocrTransPage(doc,P0,F,B,b,b.name);var o=await bGet(id);
+  if(o&&o.data){if(b.type==='img'){var im=await doc.embedJpg(new Uint8Array(o.data)),pg=doc.addPage([595.28,841.89]),sc=Math.min(511/im.width,758/im.height);pg.drawText('Originalbeleg',{x:42,y:810,size:10,font:B});pg.drawImage(im,{x:42+(511-im.width*sc)/2,y:42+(758-im.height*sc),width:im.width*sc,height:im.height*sc});}
+   else{try{var src=await P0.PDFDocument.load(new Uint8Array(o.data),{ignoreEncryption:true}),cp=await doc.copyPages(src,src.getPageIndices());cp.forEach(function(p){doc.addPage(p);});}catch(e){}}}
+  var fn='Uebersetzung-'+String(b.name||'Beleg').replace(/\.[a-z0-9]+$/i,'').replace(/[^\wäöüÄÖÜß-]+/g,'-')+'.pdf',res=await rbDeliver(new Blob([await doc.save()],{type:'application/pdf'}),fn,true);toast('Übersetzung '+res+'.');}
+ catch(e){toast('Das hat nicht geklappt: '+(e.message||e));}
+ if(btn){btn.disabled=false;btn.textContent='Übersetzung (PDF)';}}
 
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
