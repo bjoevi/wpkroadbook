@@ -12,12 +12,14 @@
 var CFG=window.ROADBOOK_CONFIG||{},m=document.getElementById('m');
 function fail(t){document.getElementById('b').innerHTML='<img src="icon-192.png" alt=""><h1>Roadbook nicht verfügbar</h1><p>'+t+'</p>';}
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
-var h=(location.hash||'').replace(/^#/,''),p=h.split('.'),id=p[0],key=p[1];
+var h=(location.hash||'').replace(/^#/,'');try{h=decodeURIComponent(h);}catch(e){}h=h.replace(/[\s\u200b-\u200d\ufeff]+/g,'');var p=h.split('.'),id=(p[0]||'').toLowerCase(),key=p.slice(1).join('');
+if(/^[0-9a-fA-F]{64}/.test(key))key=key.slice(0,64).toLowerCase();
 if(!(id&&key&&/^[0-9a-f]{24}$/.test(id))){try{var last=JSON.parse(localStorage.getItem('rb-last')||'null');if(last){id=last.id;key=last.k;}}catch(e){}}
 if(!(id&&key)){fail('Der Link ist unvollständig. Bitte den Link aus der Nachricht vollständig öffnen.');return;}
 try{localStorage.setItem('rb-last',JSON.stringify({id:id,k:key}));}catch(e){}
 try{if('serviceWorker' in navigator&&/^https:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}
-async function dec(pl){var raw=b64d(pl.replace(/^v1:/,'')),iv=raw.slice(0,12),ct=raw.slice(12),k=await crypto.subtle.importKey('raw',b64d(key),'AES-GCM',false,['decrypt']);
+function keyBytes(){if(/^[0-9a-f]{64}$/.test(key)){var u=new Uint8Array(32);for(var i=0;i<32;i++)u[i]=parseInt(key.substr(i*2,2),16);return u;}return b64d(key);}
+async function dec(pl){var raw=b64d(pl.replace(/^v1:/,'')),iv=raw.slice(0,12),ct=raw.slice(12),kb=keyBytes();if(kb.length!==32)throw new Error('kurz');var k=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']);
  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},k,ct));}
 function show(html){document.open();document.write(html);document.close();}
 (async function(){var cached=null;try{cached=localStorage.getItem('rb-c-'+id);}catch(e){}
@@ -25,7 +27,7 @@ function show(html){document.open();document.write(html);document.close();}
   if(r.ok){pl=await r.json();if(!pl){try{localStorage.removeItem('rb-c-'+id);}catch(e){}fail('Dieses Roadbook wurde zurückgezogen oder ist abgelaufen.');return;}}}catch(e){}
  if(!pl&&cached){pl=cached;}
  if(!pl){fail('Keine Verbindung. Bitte mit Internet erneut öffnen. Danach funktioniert das Roadbook auch ohne Internet.');return;}
- try{var html=await dec(pl);}catch(e){fail('Der Link ist fehlerhaft. Bitte den Link aus der Nachricht vollständig öffnen.');return;}
+ try{var html=await dec(pl);}catch(e){try{if(localStorage.getItem('rb-c-'+id)===pl)localStorage.removeItem('rb-c-'+id);}catch(x){}fail(e&&e.message==='kurz'?'Der Link wurde beim Weiterleiten abgeschnitten. Bitte den Link aus der Nachricht vollständig kopieren und öffnen.':'Dieser Link passt nicht mehr zum aktuellen Stand. Bitte den neuesten Link aus der Nachricht öffnen oder die Tourleitung um einen neuen Link bitten.');return;}
  if(pl!==cached){try{localStorage.setItem('rb-c-'+id,pl);}catch(e){}}
  show(html);})();
 })();
