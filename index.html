@@ -6651,6 +6651,7 @@ var RBH_CSS=':root{--g:#1c5c45;--g2:#e9f3ee;--ink:#14201b;--mu:#5b6b65;--li:#d5d
 +'.ixs h5{font-size:16px;color:var(--g);margin:14px 0 6px}.ixs.ph{background:var(--g2);border-radius:12px;padding:4px 12px 8px}.ixb{position:relative;padding-left:16px;margin:3px 0}.ixb::before{content:"";position:absolute;left:4px;top:.65em;width:6px;height:6px;border-radius:50%;background:var(--g)}'
 +'.ixc{display:flex;gap:9px;margin:4px 0}.ixbox{flex:none;width:16px;height:16px;border:2px solid var(--g);border-radius:4px;margin-top:3px}.ixn{display:flex;gap:10px;margin:5px 0}.ixn>span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}'
 +'.ixco{background:var(--g2);border-left:4px solid var(--g);border-radius:8px;padding:8px 12px;margin:8px 0;font-weight:600}.ixem{display:flex;align-items:center;gap:14px;background:var(--red);color:#fff;border-radius:12px;padding:10px 14px;margin:8px 0}.ixem b{font-size:30px}.ixs p{margin:4px 0}.ixs .ico{display:none}'
++'.mt{font-size:13px;line-height:1.4;margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--g2)}.mt.a{background:var(--amb)}.mt span{color:var(--mu)}'
 +'.dnb{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--li);display:flex;align-items:center;justify-content:center;cursor:pointer}.dnb::after{content:"";width:12px;height:7px;border:solid var(--li);border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}.dnb[aria-pressed=true]{background:var(--g);border-color:var(--g)}.dnb[aria-pressed=true]::after{border-color:#fff}'
 +'.dnf{display:block;width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;background:var(--g);color:#fff;cursor:pointer}details.done .dnf{background:var(--g2);color:var(--ink)}'
 +'details.et.done{opacity:.55;filter:grayscale(1)}details.et.done .t b{text-decoration:line-through;text-decoration-thickness:1px}details.et.next{box-shadow:0 0 0 2.5px var(--g),0 2px 8px rgba(0,0,0,.12)}details.et.next .t>span::before{content:"N\\0000E4CHSTE ETAPPE \\00B7  ";font-weight:800;color:var(--g)}'
@@ -6670,14 +6671,13 @@ async function buildRoadbookHtml(opt){opt=opt||pdfOpt();var R=sched(),st=R.rows,
  /* Fahrzeuge */
  var fr=fzRows().filter(filledFz);
  if(fr.length)sec('fahrzeuge','Fahrzeuge','<div class="card tw"><table><thead><tr><th>Fahrzeug</th><th>Kennzeichen</th><th>Tourleitung</th><th>Besatzung</th></tr></thead><tbody>'+fr.map(function(x){return '<tr><td><b>'+esc(x.o.ruf||x.lab)+'</b></td><td>'+esc(x.o.kz||'–')+'</td><td>'+esc(x.o.leiter||'')+'</td><td>'+esc(x.o.crew||'')+'</td></tr>';}).join('')+'</tbody></table></div>');
- /* Maut */
- if(typeof mautAny==='function'&&mautAny()){var MC=mautCls();sec('maut','Maut',mautL().map(function(k){var m=mautOf(k),act=MC.some(function(c){return mautSt(m[c[0]])[2]==='a';});return '<div class="card'+(act?' mact':'')+'"><b style="font-size:18px"><span class="licc">'+k+'</span> '+esc(LI[k].n)+'</b><div class="mtchips">'+MC.map(function(c){var st=mautSt(m[c[0]]);return '<span class="mtchip '+st[2]+'"><small>'+esc(c[1])+'</small>'+esc(st[1])+'</span>';}).join('')+'</div>'+(m.n?'<p>'+esc(m.n)+'</p>':'')+MC.map(function(c){var t=MSTX[m[c[0]]];return t&&mautSt(m[c[0]])[2]==='a'?'<p class="warn"><b>'+esc(c[1])+':</b> '+esc(t.replace(/^Fahrende: /,''))+'</p>':'';}).filter(function(x,i,a){return x&&a.indexOf(x)===i;}).join('')+'</div>';}).join(''));}
  /* Etappen */
  async function trip(RX,kp,rk){var s=RX.rows,l=s[s.length-1],o='<div class="tiles"><div><b>'+kmf(RX.total)+'</b><span>Strecke</span></div><div><b>'+hm(RX.drive)+'</b><span>Fahrzeit</span></div><div><b>'+esc(tfmt.format(s[0].dep))+'</b><span>Abfahrt '+esc(dfmt.format(s[0].dep))+'</span></div><div><b>'+(RX.total>0?esc(tfmt.format(l.arr)):'–')+'</b><span>Ankunft'+(RX.total>0?' '+esc(dfmt.format(l.arr)):'')+'</span></div></div>';
   var ovm=await rbhMap(kp+'ov',900);if(ovm)o+='<img class="map" src="'+ovm+'" alt="Übersichtskarte">';
   if(opt.et!==false&&RX.etappen.length)o+='<div class="prog" data-pg="'+(rk?'r':'h')+'"><div class="pgt"><b>0 von '+RX.etappen.length+' Etappen erledigt</b><button type="button" class="pgr" hidden>Zurücksetzen</button></div><div class="pgb"><i style="width:0"></i></div></div>';
   if(opt.et!==false)for(var ei=0;ei<RX.etappen.length;ei++){var e=RX.etappen[ei],a=e.from,b=e.to,so=b.s.o,notes=[];
    try{var fpd=fpFrom(a.s.key);if(fpd.length)notes.push('<p class="dr">Am Steuer: '+esc(fpd.join(' · '))+'</p>');}catch(x){}
+   try{if(typeof mautEt==='function')mautEt(a,b,ei===0).forEach(function(mx){notes.push('<p class="mt'+(mx.act?' a':'')+'"><b>Maut '+esc(mx.n)+':</b> '+mx.p.map(function(q){return esc(q.c)+' '+(q.a?'<b>'+esc(q.t)+'</b>':esc(q.t));}).join(' · ')+(mx.note?'<br><span>'+esc(mx.note)+'</span>':'')+'</p>');});}catch(x){}
    e.hints.forEach(function(hh){notes.push('<p class="hint">'+esc(stName(hh.s)+(hh.s.o.note?': '+hh.s.o.note:''))+'</p>');});
    e.splits.forEach(function(t){notes.push('<p class="hint">Konvoiteilung: '+esc((t.name||'Team')+' fährt weiter nach '+(t.ziel&&t.ziel.name||'?'))+'</p>');});
    if(b.dwell)notes.push('<p class="hint">'+esc(label(b.s)+': '+dwTxt(b)+(vt(b.s)==='aufenthalt'?'':' Aufenthalt')+(isPause(b.s)&&needCard()?', Lkw: Fahrerkarte des neuen Fahrers stecken':''))+'</p>');
@@ -7095,6 +7095,11 @@ function pdfMaut(o){if(!mautAny())return;var L=mautL(),C=mautCls(),cw=C.length==
   var cells=[LI[k].n].concat(C.map(function(c){var s=mautSt(m[c[0]]);if(s[2]==='a')act=true;return {t:s[1],b:s[2]==='a',c:s[2]==='a'?'w':(s[2]==='o'?'m':null)};}));
   var sts=C.map(function(c){return m[c[0]]||'';}),auto=sts.indexOf('box')>=0?'Mautbox vor der Grenze einschalten.':sts.indexOf('kaufen')>=0?'Vor der Grenze kaufen.':sts.indexOf('frei')>=0?'Befreiungsnachweis mitführen.':'';cells.push(m.n||auto);return {color:act?o.warn:null,cells:cells};}));
  var A=mautActs();if(A.length)o.para('Aktion der Fahrenden: '+A.map(function(a){return a.k+' ('+a.c+'): '+mautSt(a.s)[1];}).join(' · ')+'. Rechtzeitig vor der Grenze erledigen.',9.5,true,o.warn,4);}
+/* Maut je Etappe: Länder, in die die Etappe hineinführt (nach Länderkennung der Stationen) */
+function mautEt(a,b,first){var L=mautL(),ca=a&&a.s&&a.s.o&&a.s.o.cc,cb=b&&b.s&&b.s.o&&b.s.o.cc,ia=L.indexOf(ca),ib=L.indexOf(cb);if(ib<0)return [];if(ia<0)ia=ib;
+ var K=[];if(ia<=ib){for(var i=ia+(first?0:1);i<=ib;i++)K.push(L[i]);}else{for(var j=ia-(first?0:1);j>=ib;j--)K.push(L[j]);}
+ var C=mautCls();return K.map(function(k){var m=mautOf(k),p=C.filter(function(c){return m[c[0]];}).map(function(c){var s=mautSt(m[c[0]]);return {c:c[1].replace(' / Kleinbus','').replace(' über 3,5 t',''),t:s[1],a:s[2]==='a'};});
+  return p.length||m.n?{k:k,n:LI[k]?LI[k].n:k,p:p,note:m.n||'',act:p.some(function(x){return x.a;})}:null;}).filter(Boolean);}
 
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
