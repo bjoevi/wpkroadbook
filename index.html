@@ -1000,6 +1000,26 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 .mtiles{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 #mautedit .mtsel select.mts{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23667' stroke-width='1.6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 8px center!important;padding-right:22px!important}
 @media (max-width:560px){.mtiles{grid-template-columns:1fr}}
+
+/* Verkehrsunfallbericht */
+.ufbtn{display:inline-flex;align-items:center;gap:6px;color:#a3261b;border-color:color-mix(in srgb,#c0392b 45%,transparent)!important;font-weight:600}.ufbtn .ico{width:16px;height:16px}
+.fzdel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ufinfo{display:flex;align-items:center;gap:12px;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;padding:12px 14px;margin-bottom:12px}.ufinfo .stt{flex:1;display:flex;flex-direction:column;min-width:0}
+.ufdlg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding-top:max(10px,env(safe-area-inset-top))}
+.ufin{background:var(--card,#fff);width:100%;max-width:760px;max-height:96vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px 0}
+@media (min-width:800px){.ufdlg{align-items:center}.ufin{border-radius:18px}}
+.ufhd{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-14px;background:var(--card,#fff);padding:6px 0;z-index:2}.ufhd>div{display:flex;flex-direction:column}.ufhd b{font-size:18px}.ufhd span{font-size:13px;color:var(--mute)}
+.ufsec{border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:0 12px}.ufsec>summary{font-weight:700;padding:12px 0;cursor:pointer}.ufsec[open]{padding-bottom:12px}
+.ufsec.ua{border-left:5px solid #1e4fa8}.ufsec.ub{border-left:5px solid #e09a00}
+.ufsec fieldset{border:0;padding:0;margin:8px 0 4px}.ufsec legend{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.ufg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 10px}.uff{display:flex;flex-direction:column;gap:2px;min-width:0;margin:4px 0}.uff input,.uff select,.uff textarea{width:100%!important}
+.ufyn{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.ufyn>span{font-size:14px;flex:1;min-width:180px}
+.ufu{display:grid;gap:2px}.ufur,.ufuh{display:grid;grid-template-columns:1fr 44px 44px;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line)}.ufuh{border:0;padding:0}.ufur>span{font-size:14px}.ufur small{display:inline-block;min-width:20px;color:var(--mute);font-weight:700}
+.ufuh b,.ufsum b{text-align:center}.ca{color:#1e4fa8}.cb{color:#c98300}.ufck{display:flex;justify-content:center;margin:0}.ufck input{width:24px;height:24px;margin:0}.ufck.ca input{accent-color:#1e4fa8}.ufck.cb input{accent-color:#e09a00}.ufsum{font-weight:700;border-bottom:0}
+.ufpadw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;touch-action:none}.ufpad{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.ufpt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ufsig{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.ufsig>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.ufsig .ufpadw{width:100%}.ufsig span{font-weight:700}
+.ufft{position:sticky;bottom:0;background:var(--card,#fff);display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:8px}.ufft .primary{flex:1;max-width:320px}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -7369,6 +7389,112 @@ async function ocrPdf(id,btn){var b=ab.belege.find(function(x){return x.id===id;
   var fn='Uebersetzung-'+String(b.name||'Beleg').replace(/\.[a-z0-9]+$/i,'').replace(/[^\wäöüÄÖÜß-]+/g,'-')+'.pdf',res=await rbDeliver(new Blob([await doc.save()],{type:'application/pdf'}),fn,true);toast('Übersetzung '+res+'.');}
  catch(e){toast('Das hat nicht geklappt: '+(e.message||e));}
  if(btn){btn.disabled=false;btn.textContent='Übersetzung (PDF)';}}
+
+/* ===== Verkehrsunfallbericht: Maske je Fahrzeug, Export als ausgefülltes Original-Formular (unfallbericht.pdf).
+   Die Angaben bleiben nur auf diesem Gerät (nicht in der Mappe) und werden am 01.01. gelöscht. ===== */
+var UFK='roadbook-unfall';
+function ufLoad(){var y=String(new Date().getFullYear()),o;try{o=JSON.parse(localStorage.getItem(UFK)||'null');}catch(e){o=null;}if(!o||o.y!==y)o={y:y,r:{}};return o;}
+function ufSave(o){try{localStorage.setItem(UFK,JSON.stringify(o));}catch(e){toast('Speicher voll: Skizze oder Unterschrift konnte nicht gesichert werden.');}}
+var UFS=[['parkte / hielt'],['verließ einen Parkplatz / öffnete eine Wagentür'],['parkte ein'],['verließ einen Parkplatz, ein privates Grundstück, einen Weg'],['begann, in einen Parkplatz, ein privates Grundstück, einen Weg einzufahren'],['fuhr in einen Kreisverkehr ein'],['fuhr in einem Kreisverkehr'],['prallte beim Fahren in der gleichen Richtung und in der gleichen Kolonne auf das Heck auf'],['fuhr in der gleichen Richtung und in einer anderen Kolonne'],['wechselte die Kolonne'],['überholte'],['bog nach rechts ab'],['bog nach links ab'],['setzte zurück'],['wechselte auf die Gegenfahrbahn'],['kam von rechts (auf einer Kreuzung)'],['hatte ein Vorfahrtszeichen oder eine rote Ampel missachtet']];
+var UFSY=[157.2,171.2,194.5,208.5,231.8,264.2,287.5,301.5,333.9,357.2,371.2,385.2,399.3,413.3,427.3,441.4,464.6];
+/* Felder je Fahrzeug: [Schlüssel, Beschriftung, x, Grundlinie (von oben), Breite, Gruppe] */
+var UFV=[['vn_name','Name','40','143','160','6. Versicherungsnehmer / Versicherter'],['vn_vor','Vorname','50','155.5','150'],['vn_adr','Anschrift','49','168.5','151'],['vn_plz','Postleitzahl','57','181','42'],['vn_land','Land','120','181','80'],['vn_tel','Telefon oder E-Mail','86','194','114'],
+ ['fz_marke','Marke, Typ','17','242','90','7. Fahrzeug'],['fz_kz','Amtliches Kennzeichen','17','263','92'],['fz_land','Land der Zulassung','17','284','92'],['an_kz','Anhänger: Kennzeichen','115','263','85'],['an_land','Anhänger: Land der Zulassung','115','284','85'],
+ ['vs_name','Name','40','314.5','160','8. Versicherungsunternehmen'],['vs_vnr','Vertragsnummer','74','327','126'],['vs_gk','Nummer der Grünen Karte','110','340','90'],['vs_von','Gültig vom','116','362.5','36'],['vs_bis','Gültig bis','166','362.5','34'],
+ ['gs_name','Geschäftsstelle: Name','40','388','160'],['gs_adr','Geschäftsstelle: Anschrift','49','401','151'],['gs_ort','Geschäftsstelle: Ort','17','413.5','81'],['gs_land','Geschäftsstelle: Land','120','413.5','80'],['gs_tel','Geschäftsstelle: Telefon oder E-Mail','86','426','114'],
+ ['fa_name','Name','40','481.5','160','9. Fahrer (siehe Führerschein)'],['fa_vor','Vorname','50','494','150'],['fa_geb','Geburtsdatum','67','507','133'],['fa_adr','Anschrift','49','520','151'],['fa_ort','Postleitzahl und Ort','17','532.5','81'],['fa_land','Land','120','532.5','80'],['fa_tel','Telefon oder E-Mail','86','545','114'],['fa_fs','Führerschein-Nr.','76','558','124'],['fa_kl','Klasse (A, B, …)','72','571','128'],['fa_fsb','Führerschein gültig bis','96','584','104']];
+var UFSIDE=[['','keine Angabe'],['v','vorne'],['vr','vorne rechts'],['r','rechts'],['hr','hinten rechts'],['h','hinten'],['hl','hinten links'],['l','links'],['vl','vorne links']];
+var UFPIC={moto:{x:28,y:670,w:12,h:48,n:'Motorrad'},pkw:{x:60.5,y:661,w:23,h:66,n:'Pkw'},lkw:{x:101.5,y:658,w:33,h:72,n:'Lkw / Bus'}};
+function ufKey(t,i){return t?t+'-'+i:'frei';}
+function ufGet(key,lab,o){var S0=ufLoad();if(!S0.r[key]){var d={a:{},b:{},g:{},sa:[],sb:[]};if(o){d.a.fz_kz=o.kz||'';d.a.fz_land='D';var nm=String(o.leiter||'').trim().split(/\s+/);if(nm[0]){d.a.fa_name=nm.length>1?nm[nm.length-1]:nm[0];d.a.fa_vor=nm.length>1?nm.slice(0,-1).join(' '):'';}d.a.vn_land='Deutschland';d.a.pic=o.t==='pkw'?'pkw':'lkw';}
+  d.g.datum=new Date().toISOString().slice(0,10);d.g.zeit=new Date().toTimeString().slice(0,5);S0.r[key]={lab:lab||'',d:d,at:Date.now()};ufSave(S0);}return S0.r[key];}
+function ufPut(key,rec){var S0=ufLoad();rec.at=Date.now();S0.r[key]=rec;ufSave(S0);}
+/* Maske */
+function ufOpen(key,lab,o){var rec=ufGet(key,lab,o),d=rec.d;document.querySelectorAll('.ufdlg').forEach(function(x){x.remove();});
+ var dlg=document.createElement('div');dlg.className='ufdlg';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-label','Verkehrsunfallbericht');
+ var inp=function(sc,k,l,type,ph){var id='uf-'+sc+'-'+k,v=(d[sc]||{})[k]||'';return '<div class="uff"><label for="'+id+'">'+esc(l)+'</label><input id="'+id+'" data-s="'+sc+'" data-k="'+k+'" type="'+(type||'text')+'" value="'+esc(v)+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></div>';};
+ var yn=function(sc,k,l){var v=(d[sc]||{})[k]||'';return '<div class="uff ufyn"><span>'+esc(l)+'</span><div class="seg" role="group" aria-label="'+esc(l)+'">'+[['nein','nein'],['ja','ja']].map(function(x){return '<button type="button" data-yn="'+sc+'|'+k+'|'+x[0]+'" aria-pressed="'+(v===x[0])+'">'+x[1]+'</button>';}).join('')+'</div></div>';};
+ var veh=function(sc){var g='',h='';UFV.forEach(function(f){if(f[5]){if(g)h+='</div></fieldset>';g=f[5];h+='<fieldset><legend>'+esc(g)+'</legend><div class="ufg">';}h+=inp(sc,f[0],f[1],/geb|_von|_bis|fsb/.test(f[0])?'text':'text',/geb|_von|_bis|fsb/.test(f[0])?'TT.MM.JJJJ':'');});
+  h+='</div></fieldset>'+yn(sc,'vers','Sachschäden am Fahrzeug durch den Vertrag versichert?');return h;};
+ var side=function(sc){var v=d[sc]||{};return '<div class="ufg"><div class="uff"><label for="uf-'+sc+'-pic">Fahrzeugart im Bild</label><select id="uf-'+sc+'-pic" data-s="'+sc+'" data-k="pic">'+Object.keys(UFPIC).map(function(k){return '<option value="'+k+'"'+((v.pic||'pkw')===k?' selected':'')+'>'+UFPIC[k].n+'</option>';}).join('')+'</select></div>'
+  +'<div class="uff"><label for="uf-'+sc+'-side">Erste Aufprallstelle (Pfeil)</label><select id="uf-'+sc+'-side" data-s="'+sc+'" data-k="side">'+UFSIDE.map(function(s){return '<option value="'+s[0]+'"'+((v.side||'')===s[0]?' selected':'')+'>'+s[1]+'</option>';}).join('')+'</select></div></div>'
+  +'<div class="uff"><label for="uf-'+sc+'-dmg">11. Sichtbare Schäden</label><textarea id="uf-'+sc+'-dmg" data-s="'+sc+'" data-k="dmg" rows="2">'+esc(v.dmg||'')+'</textarea></div>'
+  +'<div class="uff"><label for="uf-'+sc+'-bem">14. Eigene Bemerkungen</label><textarea id="uf-'+sc+'-bem" data-s="'+sc+'" data-k="bem" rows="2">'+esc(v.bem||'')+'</textarea></div>';};
+ var umst='<div class="ufu"><div class="ufuh"><span></span><b class="ca">A</b><b class="cb">B</b></div>'+UFS.map(function(s,i){var n=i+1;return '<div class="ufur"><span><small>'+n+'</small> '+esc(s[0])+'</span>'+['a','b'].map(function(sc){var on=(d[sc+'u']||[]).indexOf(n)>=0;return '<label class="ufck c'+sc+'"><input type="checkbox" data-u="'+sc+'" value="'+n+'"'+(on?' checked':'')+'><span class="vh">'+(sc==='a'?'Fahrzeug A':'Fahrzeug B')+': '+esc(s[0])+'</span></label>';}).join('')+'</div>';}).join('')
+  +'<div class="ufur ufsum"><span>Anzahl der angekreuzten Felder</span><b class="ca" data-cnt="a">0</b><b class="cb" data-cnt="b">0</b></div></div>';
+ dlg.innerHTML='<div class="ufin"><div class="ufhd"><div><b>Verkehrsunfallbericht</b><span>'+esc(lab||'ohne Fahrzeug')+'</span></div><button type="button" class="mini" data-ufx>Schließen</button></div>'
+  +'<p class="small mute">Fahrzeug A ist unser Fahrzeug, Fahrzeug B der Unfallgegner. Alles wird nur auf diesem Gerät gespeichert und am 01.01. gelöscht. Der Export füllt das Original-Formular aus. Bei Verletzten zuerst 112 rufen.</p>'
+  +'<details open class="ufsec"><summary>1–5 Unfall</summary><div class="ufg">'+inp('g','datum','1. Datum des Unfalls','date')+inp('g','zeit','Zeit','time')+'</div>'+inp('g','ort','2. Postleitzahl / Ort','text','z. B. 5700 Pleven, Bulgarien')+yn('g','verl','3. Verletzte, auch Leichtverletzte')+yn('g','sfz','4. Sachschäden an anderen Fahrzeugen als A und B')+yn('g','sgg','4. Sachschäden an anderen Gegenständen als Fahrzeugen')+'<div class="uff"><label for="uf-g-zeugen">5. Zeugen: Namen, Anschriften, Telefon</label><textarea id="uf-g-zeugen" data-s="g" data-k="zeugen" rows="3">'+esc(d.g.zeugen||'')+'</textarea></div></details>'
+  +'<details class="ufsec ua"><summary>Fahrzeug A (unser Fahrzeug)</summary>'+veh('a')+'</details>'
+  +'<details class="ufsec ub"><summary>Fahrzeug B (Unfallgegner)</summary>'+veh('b')+'</details>'
+  +'<details class="ufsec"><summary>12. Unfallumstände</summary><p class="small mute">Für jedes Fahrzeug ankreuzen, was zutrifft.</p>'+umst+'</details>'
+  +'<details class="ufsec"><summary>13. Skizze des Unfalls</summary><p class="small mute">Mit Finger oder Maus zeichnen: Fahrspuren, Fahrtrichtung von A und B als Pfeile, Position beim Aufprall, Verkehrszeichen, Straßennamen.</p><div class="ufpadw sk"><canvas class="ufpad" data-pad="sk" width="1011" height="504" aria-label="Skizze des Unfalls, zum Zeichnen"></canvas></div>'
+   +'<div class="row ufpt"><div class="seg" role="group" aria-label="Stiftfarbe">'+[['#111','Schwarz'],['#1e4fa8','A blau'],['#e09a00','B gelb']].map(function(c,i){return '<button type="button" data-col="'+c[0]+'" aria-pressed="'+(i===0)+'">'+c[1]+'</button>';}).join('')+'</div><button type="button" class="mini" data-undo="sk">Rückgängig</button><button type="button" class="mini" data-clr="sk">Leeren</button></div></details>'
+  +'<details class="ufsec ua"><summary>10, 11, 14 Fahrzeug A: Aufprall, Schäden, Bemerkungen</summary>'+side('a')+'</details>'
+  +'<details class="ufsec ub"><summary>10, 11, 14 Fahrzeug B: Aufprall, Schäden, Bemerkungen</summary>'+side('b')+'</details>'
+  +'<details class="ufsec"><summary>15. Unterschriften der Fahrer</summary><p class="small mute">Unbedingt von beiden Fahrern unterschreiben lassen. Die Unterschrift ist keine Anerkennung der Haftung.</p><div class="ufsig">'+['a','b'].map(function(sc){return '<div><span class="c'+sc+'">Fahrer '+sc.toUpperCase()+'</span><div class="ufpadw sg"><canvas class="ufpad" data-pad="s'+sc+'" width="600" height="240" aria-label="Unterschrift Fahrer '+sc.toUpperCase()+'"></canvas></div><button type="button" class="mini" data-clr="s'+sc+'">Leeren</button></div>';}).join('')+'</div></details>'
+  +'<div class="ufft"><button type="button" class="mini danger" data-ufdel>Formular leeren</button><button type="button" class="primary" data-ufpdf>Als PDF exportieren</button></div></div>';
+ document.body.appendChild(dlg);
+ var save=function(){ufPut(key,rec);};
+ var cnt=function(){['a','b'].forEach(function(sc){var c=dlg.querySelector('[data-cnt="'+sc+'"]');if(c)c.textContent=(d[sc+'u']||[]).length;});};cnt();
+ dlg.addEventListener('input',function(e){var t=e.target;if(t.dataset.s){d[t.dataset.s]=d[t.dataset.s]||{};d[t.dataset.s][t.dataset.k]=t.value;save();}});
+ dlg.addEventListener('change',function(e){var t=e.target;if(t.dataset.s){d[t.dataset.s][t.dataset.k]=t.value;save();}if(t.dataset.u){var k=t.dataset.u+'u',L=(d[k]||[]).filter(function(n){return n!==+t.value;});if(t.checked)L.push(+t.value);L.sort(function(a,b){return a-b;});d[k]=L;save();cnt();}});
+ /* Zeichenflächen */
+ var col='#111',pads={};
+ dlg.querySelectorAll('canvas.ufpad').forEach(function(cv){var k=cv.dataset.pad,ctx=cv.getContext('2d'),strokes=(k==='sk'?d.sk:(k==='sa'?d.sa:d.sb))||[],cur=null;
+  var paint=function(){ctx.clearRect(0,0,cv.width,cv.height);if(k==='sk'){ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#d5dbd8';for(var x=20;x<cv.width;x+=40)for(var y=20;y<cv.height;y+=40)ctx.fillRect(x,y,2,2);}
+   strokes.forEach(function(s){ctx.strokeStyle=s.c||'#111';ctx.lineWidth=k==='sk'?4:5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();s.p.forEach(function(p,i){if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);});if(s.p.length===1)ctx.lineTo(s.p[0][0]+0.1,s.p[0][1]);ctx.stroke();});};
+  var pt=function(e){var r=cv.getBoundingClientRect();return [Math.max(0,Math.min(cv.width,Math.round((e.clientX-r.left)*cv.width/r.width))),Math.max(0,Math.min(cv.height,Math.round((e.clientY-r.top)*cv.height/r.height)))];};
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);cur={c:k==='sk'?col:'#0b1f5c',p:[pt(e)]};strokes.push(cur);paint();});
+  cv.addEventListener('pointermove',function(e){if(!cur)return;cur.p.push(pt(e));paint();});
+  var end=function(){if(!cur)return;cur=null;if(k==='sk')d.sk=strokes;else if(k==='sa')d.sa=strokes;else d.sb=strokes;save();};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  pads[k]={clear:function(){strokes.length=0;paint();end();save();},undo:function(){strokes.pop();paint();save();}};if(k==='sk')d.sk=strokes;else if(k==='sa')d.sa=strokes;else d.sb=strokes;paint();});
+ dlg.addEventListener('click',async function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-ufx')){dlg.remove();return;}
+  if(b.dataset.yn){var p=b.dataset.yn.split('|');d[p[0]][p[1]]=d[p[0]][p[1]]===p[2]?'':p[2];b.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.yn.split('|')[2]===d[p[0]][p[1]]));});save();return;}
+  if(b.dataset.col){col=b.dataset.col;b.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});return;}
+  if(b.dataset.clr){pads[b.dataset.clr].clear();return;}if(b.dataset.undo){pads[b.dataset.undo].undo();return;}
+  if(b.hasAttribute('data-ufdel')){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich alles leeren?';setTimeout(function(){b.dataset.sure='';b.textContent='Formular leeren';},4000);return;}var S0=ufLoad();delete S0.r[key];ufSave(S0);dlg.remove();ufOpen(key,lab,o);toast('Formular geleert.');return;}
+  if(b.hasAttribute('data-ufpdf')){b.disabled=true;var t0=b.textContent;b.textContent='PDF wird erstellt …';try{var res=await ufPdf(rec);toast('Unfallbericht '+res+'.');}catch(err){toast('Das hat nicht geklappt: '+(err.message||err));}b.disabled=false;b.textContent=t0;}});
+ dlg.addEventListener('keydown',function(e){if(e.key==='Escape')dlg.remove();});
+ var f=dlg.querySelector('input');if(f)f.focus();}
+/* Export: Werte in das Original-Formular schreiben */
+async function ufPdf(rec){var d=rec.d,P0=await needLib('pdf'),r=await fetch('unfallbericht.pdf');if(!r.ok)throw new Error('Formularvorlage nicht erreichbar');
+ var doc=await P0.PDFDocument.load(await r.arrayBuffer()),pg=doc.getPage(0),F=await doc.embedFont(P0.StandardFonts.Helvetica),B=await doc.embedFont(P0.StandardFonts.HelveticaBold),H=pg.getHeight(),ink=P0.rgb(0.05,0.1,0.35),RED=P0.rgb(0.85,0.1,0.1);
+ var txt=function(s,x,yb,w,sz){s=wa(String(s||'').replace(/\s+/g,' ').trim());if(!s)return;sz=sz||8;while(sz>5&&F.widthOfTextAtSize(s,sz)>w)sz-=0.25;while(s.length>1&&F.widthOfTextAtSize(s,sz)>w)s=s.slice(0,-1);pg.drawText(s,{x:x,y:H-yb,size:sz,font:F,color:ink});};
+ var lines=function(s,x,ys,w,sz){var words=wa(String(s||'')).replace(/\s+/g,' ').trim().split(' '),L=[],cur='';sz=sz||7.5;words.forEach(function(wd){var t=cur?cur+' '+wd:wd;if(F.widthOfTextAtSize(t,sz)>w&&cur){L.push(cur);cur=wd;}else cur=t;});if(cur)L.push(cur);
+  if(L.length>ys.length){L=L.slice(0,ys.length);L[L.length-1]+=' …';}L.forEach(function(l,i){txt(l,x,ys[i],w,sz);});};
+ var X=function(cx,cy){pg.drawText('X',{x:cx-2.7,y:H-cy-2.9,size:8.5,font:B,color:ink});};
+ var dfmt=function(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?m[3]+'.'+m[2]+'.'+m[1]:(v||'');};
+ var g=d.g||{};txt(dfmt(g.datum),18,52,78);txt(g.zeit,101,52,45);txt(g.ort,155,52,205);
+ if(g.verl==='nein')X(405,49.5);if(g.verl==='ja')X(453.8,49.5);if(g.sfz==='nein')X(66.4,90);if(g.sfz==='ja')X(91.4,90);if(g.sgg==='nein')X(170.3,90);if(g.sgg==='ja')X(193.6,90);
+ (function(){var w=wa(String(g.zeugen||'')).replace(/\s+/g,' ').trim().split(' '),L=[],cur='',W=[222,364,364],sz=7.5;w.forEach(function(wd){var t=cur?cur+' '+wd:wd;if(F.widthOfTextAtSize(t,sz)>W[Math.min(L.length,2)]&&cur){L.push(cur);cur=wd;}else cur=t;});if(cur)L.push(cur);L.slice(0,3).forEach(function(l,i){txt(l,i?218:360,[68.5,80.5,92.5][i],W[i],sz);});})();
+ ['a','b'].forEach(function(sc){var v=d[sc]||{},dx=sc==='a'?0:375.6;
+  UFV.forEach(function(f){txt(v[f[0]],+f[2]+dx,+f[3],+f[4]);});
+  if(v.vers==='nein')X(123.6+dx,447);if(v.vers==='ja')X(148.6+dx,447);
+  (d[sc+'u']||[]).forEach(function(n){X(sc==='a'?220:375,UFSY[n-1]);});
+  var c=(d[sc+'u']||[]).length;if(c)pg.drawText(String(c),{x:(sc==='a'?224:370.5)-(c>9?5:2.6),y:H-496,size:11,font:B,color:ink});
+  lines(v.dmg,sc==='a'?17:475,[731,745,759],sc==='a'?100:100,7.5);lines(v.bem,sc==='a'?17:407,[792,805,818],sc==='a'?168:168,7.5);
+  if(v.side){var P=UFPIC[v.pic||'pkw'],cx=P.x+(sc==='a'?0:455),cy=P.y,s=v.side,ex=cx+(/r/.test(s)?P.w/2:/l/.test(s)?-P.w/2:0),ey=cy+(/v/.test(s)?-P.h/2:/h/.test(s)?P.h/2:0),vx=ex-cx,vy=ey-cy,len=Math.sqrt(vx*vx+vy*vy)||1,ux=vx/len,uy=vy/len,sx=ex+ux*16,sy=ey+uy*16;
+   pg.drawLine({start:{x:sx,y:H-sy},end:{x:ex+ux*2,y:H-(ey+uy*2)},thickness:1.8,color:RED});var ax=ex+ux*1,ay=ey+uy*1,px=-uy,py=ux;
+   pg.drawSvgPath('M '+ax+' '+ay+' L '+(ax+ux*6+px*3.2)+' '+(ay+uy*6+py*3.2)+' L '+(ax+ux*6-px*3.2)+' '+(ay+uy*6-py*3.2)+' Z',{x:0,y:H,color:RED});}});
+ var drawStrokes=async function(strokes,cw,ch,x,yt,w,h,thick){if(!strokes||!strokes.length)return;var sc=Math.min(w/cw,h/ch),ox=x+(w-cw*sc)/2,oy=yt+(h-ch*sc)/2;
+  strokes.forEach(function(s){var col=s.c==='#1e4fa8'?P0.rgb(0.12,0.31,0.66):s.c==='#e09a00'?P0.rgb(0.88,0.6,0):P0.rgb(0.05,0.06,0.1),p=s.p;if(p.length===1)p=[p[0],[p[0][0]+0.5,p[0][1]]];
+   for(var i=1;i<p.length;i++)pg.drawLine({start:{x:ox+p[i-1][0]*sc,y:H-(oy+p[i-1][1]*sc)},end:{x:ox+p[i][0]*sc,y:H-(oy+p[i][1]*sc)},thickness:thick,color:col,lineCap:P0.LineCapStyle?P0.LineCapStyle.Round:undefined});});};
+ await drawStrokes(d.sk,1011,504,131,596,335,166,1.2);await drawStrokes(d.sa,600,240,197,787,96,38,1);await drawStrokes(d.sb,600,240,299,787,96,38,1);
+ doc.setTitle('Verkehrsunfallbericht '+(d.a&&d.a.fz_kz||''));
+ var fn='Unfallbericht-'+String((d.a&&d.a.fz_kz)||'Fahrzeug').replace(/[^\wäöüÄÖÜß-]+/g,'-')+'-'+(g.datum||'')+'.pdf';
+ return await rbDeliver(new Blob([await doc.save()],{type:'application/pdf'}),fn,true);}
+/* Button an jedem Fahrzeug */
+var _ufFz=drawFz;drawFz=function(){_ufFz.apply(this,arguments);document.querySelectorAll('#fzedit .fzt .fzdel').forEach(function(el){if(el.querySelector('[data-uf]'))return;var b=document.createElement('button');b.type='button';b.className='mini ufbtn';b.setAttribute('data-uf','1');
+  b.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Verkehrsunfall';el.insertBefore(b,el.firstChild);});};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-uf]');if(!b)return;e.preventDefault();e.stopPropagation();var tr=b.closest('[data-t]');
+ if(tr){var t=tr.dataset.t,i=+tr.dataset.i,o=Object.assign({t:t},(S.fz[t]||[])[i]||{});ufOpen(ufKey(t,i),tr.dataset.lab+(o.kz?' · '+o.kz:''),o);}else ufOpen('frei','',null);},true);
+/* Eintrag bei den Infoseiten */
+var _ufInf=drawInfos;drawInfos=function(){_ufInf.apply(this,arguments);var h=$('iedit');if(!h||h.querySelector('.ufinfo'))return;var d2=document.createElement('div');d2.className='ufinfo';
+ d2.innerHTML='<span class="stdot">'+i2('doc')+'</span><span class="stt"><b>Verkehrsunfallbericht</b><span class="small mute">Europäisches Formular als Maske. Am schnellsten über den Knopf „Verkehrsunfall“ am jeweiligen Fahrzeug.</span></span><button type="button" class="mini" data-uf="frei">Formular öffnen</button>';h.insertBefore(d2,h.firstChild);};
+try{drawFz();drawInfos();}catch(e){}
 
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
