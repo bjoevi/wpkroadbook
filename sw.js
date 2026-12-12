@@ -1,7 +1,7 @@
 /* Roadbook – Offline-Unterstützung. Die App selbst wird immer zuerst frisch geladen (Updates sofort),
    bei fehlender Verbindung aus dem Zwischenspeicher. Datenbankanfragen werden nie zwischengespeichert. */
-var V='roadbook-v3';
-var CORE=['./','index.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/Inter-Regular.woff','fonts/Inter-Medium.woff','fonts/Inter-SemiBold.woff','fonts/InterDisplay-Bold.woff','fonts/InterDisplay-ExtraBold.woff'];
+var V='roadbook-v4';
+var CORE=['./','index.html','rb.html','config.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/Inter-Regular.woff','fonts/Inter-Medium.woff','fonts/Inter-SemiBold.woff','fonts/InterDisplay-Bold.woff','fonts/InterDisplay-ExtraBold.woff'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 function photoUrl(u){return u.indexOf('https://weihnachtspaeckchenkonvoi.de/media/')===0;}
