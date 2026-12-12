@@ -961,6 +961,13 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 .ocrpos{border:1px solid var(--line,#d5dfda);border-radius:12px;margin:12px 0;padding:8px 12px}.ocrpos .chk{display:grid!important;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:4px 0}
 .ocrtx{white-space:pre-wrap;font-size:12px;background:var(--soft,#f1f5f3);border-radius:8px;padding:8px;max-height:240px;overflow:auto}
 .ocrft{position:sticky;bottom:0;background:var(--card,#fff);padding-top:10px}.ocrft .primary{width:100%}
+
+.mtt{display:grid;gap:4px}.mtr{display:grid;grid-template-columns:minmax(120px,1.3fr) repeat(var(--mtn),minmax(0,1fr)) 36px;gap:6px;align-items:center}
+.mthd{font-size:12px;color:var(--mute,#5b6b65);padding:0 2px}.mtl{display:flex;align-items:center;gap:6px;min-width:0;font-weight:600;font-size:14px;cursor:help}.mtln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtr select.mts{width:100%!important;min-width:0;padding:6px 8px!important;font-size:13px!important;height:auto!important;min-height:34px}
+.mtnb{width:34px;height:34px;border-radius:9px;border:1px solid var(--line,#d5dfda);background:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:inherit}.mtnb .ico{width:16px;height:16px}.mtnb.on{background:var(--soft,#e9f3ee);border-color:var(--accent,#1c5c45)}
+.mtni{grid-column:1/-1;width:100%!important;font-size:13px!important;padding:6px 10px!important;margin:-2px 0 4px}
+@media (max-width:560px){.mtr{grid-template-columns:repeat(var(--mtn),minmax(0,1fr)) 34px}.mtl{grid-column:1/-1;margin-top:6px}.mthd>span:first-child{display:none}}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -7088,13 +7095,18 @@ function mautActs(){var out=[],C=mautCls();mautL().forEach(function(k){var m=mau
 function mautDraw(force){var host=$('mautedit');if(!host)return;if(!force&&host.contains(document.activeElement))return;var L=mautL(),C=mautCls();
  var sig=JSON.stringify([L,C,S.maut||{}]);if(!force&&host.dataset.sig===sig)return;host.dataset.sig=sig;
  if(!L.length){host.innerHTML='<p class="small mute">Bitte zuerst unter „Konvoi und Deckblatt“ die Region wählen. Dann erscheinen hier die Länder der Route.</p>';return;}
- host.innerHTML=L.map(function(k){var m=mautOf(k),x=LI[k];return '<div class="mtc" data-mk="'+k+'"><div class="mth"><span class="licc">'+k+'</span><b>'+esc(x.n)+'</b></div>'
-  +'<p class="small mute mti">'+esc([x.pkw,x.lkw].filter(Boolean).join(' '))+'</p><div class="mtg">'
-  +C.map(function(c){var id='mt-'+k+'-'+c[0];return '<div><label for="'+id+'">'+c[1]+'</label><select id="'+id+'" data-mc="'+c[0]+'" class="mts '+mautSt(m[c[0]])[2]+'">'+MST.map(function(s){return '<option value="'+s[0]+'"'+((m[c[0]]||'')===s[0]?' selected':'')+'>'+s[1]+'</option>';}).join('')+'</select></div>';}).join('')
-  +'</div><label for="mt-'+k+'-n">Hinweis für die Fahrenden (optional)</label><input id="mt-'+k+'-n" data-mc="n" type="text" value="'+esc(m.n||'')+'" placeholder="z. B. Befreiungsbescheinigung liegt im Handschuhfach"></div>';}).join('');}
+ var SH={'':'offen',frei:'befreit',gebucht:'gebucht',box:'Mautbox',kaufen:'vor Ort kaufen',keine:'keine Maut'};
+ host.innerHTML='<div class="mtt" style="--mtn:'+C.length+'"><div class="mtr mthd"><span>Land</span>'+C.map(function(c){return '<span>'+c[1].replace(' / Kleinbus','').replace(' über 3,5 t','')+'</span>';}).join('')+'<span></span></div>'
+  +L.map(function(k){var m=mautOf(k),x=LI[k],open=m.n||MTOPEN[k];return '<div class="mtr" data-mk="'+k+'"><span class="mtl" title="'+esc([x.pkw,x.lkw].filter(Boolean).join(' '))+'"><span class="licc">'+k+'</span><span class="mtln">'+esc(x.n)+'</span></span>'
+   +C.map(function(c){return '<select data-mc="'+c[0]+'" class="mts '+mautSt(m[c[0]])[2]+'" aria-label="'+esc(c[1]+', '+x.n)+'">'+MST.map(function(s2){return '<option value="'+s2[0]+'"'+((m[c[0]]||'')===s2[0]?' selected':'')+'>'+SH[s2[0]]+'</option>';}).join('')+'</select>';}).join('')
+   +'<button type="button" class="mtnb'+(m.n?' on':'')+'" data-mtnote="'+k+'" aria-label="Hinweis für die Fahrenden, '+esc(x.n)+'" title="Hinweis für die Fahrenden"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>'
+   +(open?'<input class="mtni" data-mc="n" type="text" value="'+esc(m.n||'')+'" placeholder="Hinweis für die Fahrenden, z. B. Befreiung liegt im Handschuhfach" aria-label="Hinweis für die Fahrenden, '+esc(x.n)+'">':'')+'</div>';}).join('')+'</div>'
+  +'<p class="small mute" style="margin:6px 0 0">Mit dem Stift ergänzt du einen Hinweis für die Fahrenden.</p>';}
+var MTOPEN={};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-mtnote]');if(!b)return;var k=b.dataset.mtnote;MTOPEN[k]=!MTOPEN[k]||!!mautOf(k).n;mautDraw(true);var i=document.querySelector('#mautedit [data-mk="'+k+'"] .mtni');if(i)i.focus();});
 function mautSet(k,f,v){if(!S.maut||typeof S.maut!=='object')S.maut={};var m=Object.assign({},S.maut[k]||{});if(v)m[f]=v;else delete m[f];if(Object.keys(m).length)S.maut[k]=m;else delete S.maut[k];touch('strecke');try{renderRoadbookSoon();}catch(e){}}
 (function(){var st=$('stations');if(!st||$('mautpanel'))return;var p=st.closest('.panel');if(!p)return;var d=document.createElement('div');d.className='panel';d.id='mautpanel';
- d.innerHTML='<h2>Maut je Land</h2><p class="small" style="margin-top:-4px">Lege für jedes Land fest, ob ihr mautbefreit seid, die Maut schon gebucht ist oder die Fahrenden selbst etwas tun müssen, z. B. die Mautbox aktivieren. Das erscheint im Roadbook, im PDF und in der Web-Version.</p><div id="mautedit"></div>';
+ d.innerHTML='<h2>Maut je Land</h2><p class="small" style="margin-top:-4px">Je Land: befreit, gebucht oder was die Fahrenden tun müssen. Erscheint im Roadbook, im PDF und in der Web-Version.</p><div id="mautedit"></div>';
  p.after(d);
  d.addEventListener('change',function(e){var t=e.target,c=t.closest('[data-mk]');if(!c||!t.dataset.mc)return;mautSet(c.dataset.mk,t.dataset.mc,t.value.trim());if(t.tagName==='SELECT')t.className='mts '+mautSt(t.value)[2];});
  mautDraw(true);})();
