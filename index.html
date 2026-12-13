@@ -6217,7 +6217,7 @@ var KUG=[['Kraftstoff',['Diesel','Benzin','AdBlue']],['Maut und Vignetten',['BrÃ
 function kuData(){var rows=(typeof ab!=='undefined'&&ab&&ab.rows)?ab.rows:[],g={},tot=0,miss=0,n=0;
  rows.forEach(function(r){if(r.art==='Mitfahrerbeitrag')return;var e=abEur(r),bt=String(r.betrag||'').trim();if(!bt)return;n++;if(e==null){miss++;return;}var G=KUG.find(function(x){return x[1].indexOf(r.art)>=0;}),k=G?G[0]:'Sonstiges';g[k]=(g[k]||0)+e;tot+=e;});
  var SD=brStatData(),B=beitrSum(abBList());
- var fz=(SD.fz.pkw||0)+(SD.fz.lkw||0)+(SD.fz.bus||0),pers=SD.mf||SD.pers||0,pk=SD.ab||SD.ld||0,lit=0;SD.tank.forEach(function(t){lit+=t.D+t.B;});var ml=tkScopeLit();if(ml!=null)lit=ml;
+ var fz=(SD.fz.pkw||0)+(SD.fz.lkw||0)+(SD.fz.bus||0),pers=Math.max(abBList().length,SD.mf||0,SD.pers||0),pk=SD.ab||SD.ld||0,lit=0;SD.tank.forEach(function(t){lit+=t.D+t.B;});var ml=tkScopeLit();if(ml!=null)lit=ml;
  var cats=KUG.map(function(x){return x[0];}).concat(['Sonstiges']).filter(function(k){return g[k];}).map(function(k){return {k:k,v:g[k]};}).sort(function(a,b){return b.v-a.v;});
  return {tot:tot,cats:cats,miss:miss,n:n,km:SD.km,pk:pk,fz:fz,pers:pers,tage:SD.tage,lit:lit,beitr:B.sum,beitrN:B.paid,tour:abMulti()?abScopeTxt():(tourLabel()||S.name||'Konvoi'),split:kuSplit(),von:S.date,bis:(S.rueck&&S.rueck.date)||''};}
 function kuEur(v){return (Math.round(v*100)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' â‚¬';}
