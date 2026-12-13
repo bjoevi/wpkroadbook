@@ -1097,6 +1097,7 @@ details.fnd{border:1px solid var(--line);border-radius:12px;padding:0 12px;margi
 @media (min-width:1180px){.dfg{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .dash .dgrid>.dhero{justify-content:flex-start!important;gap:10px}.dash .dgrid>.dhero>*:last-child{margin-top:auto}
 @media (max-width:759px){.dash .dgrid>.dhero>*:last-child{margin-top:6px}}
+#palsvg svg{max-width:560px;display:block;margin:0 auto}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -3199,7 +3200,7 @@ function drawLadeplan(){
  drawPalView();drawPalEditor();
 }
 function drawPalView(){
- if(!$('palsvg'))return;var lk=selL,G='',tl=0,tu=0,used=0,V=window.innerWidth<720;
+ if(!$('palsvg'))return;var lk=selL,G='',tl=0,tu=0,used=0,V=true;
  var PW,PH,GAP=4,X0,Y0,TW,TH,vbW,vbH;
  G+='<defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="var(--mute)" stroke-width="1.5"/></pattern>'
   +['jm','ju','mu','jmu'].map(function(c){var w=11,n=c.length;return '<pattern id="sx-'+c+'" width="'+(w*n)+'" height="'+(w*n)+'" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'+c.split('').map(function(k,i){return '<rect x="'+(i*w)+'" y="0" width="'+w+'" height="'+(w*n)+'" fill="'+SXC[k]+'"/>';}).join('')+'</pattern>';}).join('')+'</defs>';
