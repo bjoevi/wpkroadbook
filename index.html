@@ -7727,6 +7727,30 @@ function dashPk(){var d=brStatData(),ld=d.ld,ab=d.ab,bord=Math.max(0,ld-ab),hf=d
 DASH.paeckchen=dashPk;try{DASHC={};}catch(e){}
 try{pkMode();}catch(e){}
 
+/* ===== Beim Neuladen auf der aktuellen Seite bleiben ===== */
+var NAVK='roadbook-ort',NAVR=true;setTimeout(function(){NAVR=false;},0);
+function navSave(v,pid){if(NAVR)return;try{localStorage.setItem(NAVK,JSON.stringify({v:v,pid:pid||'',y:0,t:Date.now()}));}catch(e){}}
+function navY(){try{var o=JSON.parse(localStorage.getItem(NAVK)||'null');if(o){o.y=SCR.scrollTop;o.t=Date.now();localStorage.setItem(NAVK,JSON.stringify(o));}}catch(e){}}
+(function(){var st=setTab;setTab=function(n){var r=st.apply(this,arguments);try{navSave(APP.tab,'');}catch(e){}return r;};
+ var op=openPanel;openPanel=function(pid){var r=op.apply(this,arguments);try{if(APP.pid===pid)navSave(APP.tab,pid);}catch(e){}return r;};
+ var cp=closePanel;closePanel=function(){var r=cp.apply(this,arguments);try{if(!APP.pid)navSave(APP.tab,'');}catch(e){}return r;};
+ var ss=showStart;showStart=function(){var r=ss.apply(this,arguments);navSave('start','');return r;};})();
+(function(){var tm=null;try{SCR.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(navY,400);},{passive:true});}catch(e){}})();
+function rbRestore(){var o=null;try{o=JSON.parse(localStorage.getItem(NAVK)||'null');}catch(e){}
+ if(!o||!o.v||o.v==='start'||Date.now()-o.t>4*3600*1000)return false;if(TABS.indexOf(o.v)<0)return false;
+ try{setTab(o.v);if(o.pid&&itemOf(o.pid)){openPanel(o.pid,false);try{history.replaceState({tab:o.v,pid:o.pid},'');}catch(e){}}}catch(e){return false;}
+ NAVR=false;navSave(APP.tab,APP.pid);NAVR=true;var y=o.y||0;if(y)setTimeout(function(){SCR.scrollTo(0,y);navY();},350);return true;}
+/* ===== Neue App-Version automatisch laden ===== */
+var UPD={tag:null,pending:false};
+function updTag(){return fetch('index.html',{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok?(r.headers.get('etag')||r.headers.get('last-modified')):null;}).catch(function(){return null;});}
+function updSafe(){if(document.hidden)return true;var a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return false;
+ if(document.querySelector('.sheetbg,[role="dialog"]:not([hidden])'))return false;try{if(PAB.on||VS.on)return false;}catch(e){}
+ try{if(C.konvoi&&Object.keys(C.dirty||{}).length)return false;}catch(e){}return true;}
+function updGo(){if(!UPD.pending)return;if(!updSafe()){setTimeout(updGo,3000);return;}try{saveLocal();}catch(e){}try{navY();}catch(e){}try{sessionStorage.setItem('roadbook-upd','1');}catch(e){}location.reload();}
+function updCheck(){if(UPD.pending)return;updTag().then(function(t){if(!t)return;if(!UPD.tag){UPD.tag=t;return;}if(t!==UPD.tag){UPD.pending=true;updGo();}});}
+if(/^https:/.test(location.protocol)){updCheck();setInterval(updCheck,3*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)updCheck();});window.addEventListener('focus',updCheck);
+ try{if(sessionStorage.getItem('roadbook-upd')){sessionStorage.removeItem('roadbook-upd');setTimeout(function(){toast('Die App wurde auf die neueste Version aktualisiert.');},1200);}}catch(e){}}
+
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
 var APPC={
@@ -7936,7 +7960,7 @@ $('rkCopy').addEventListener('click',function(){var R=S.rueck;if(R.vias.length&&
 
 function initAll(){drawCoverPrev();drawTourSel();drawBeitr();drawUnterkunft();drawTank();fillFields();drawK();drawInfos();drawTeams();drawStations();renderRoadbook();drawBest();drawAbg();calcPk();drawLadeplan();applyRole();try{kRkFill();hkFill();}catch(x){}}
 if(LOGO){$('logo').src=LOGO;$('logo').hidden=false;$('stlogo').src=LOGO;$('stlogo').hidden=false;}
-initAll();appInit();(function(){var h=(location.hash||'').slice(1);if(h&&(TABS.indexOf(h)>=0||h==='tanken'||h==='roadbook'))setTab(h);else{setTab('planung');showStart();}})();
+initAll();appInit();(function(){var h=(location.hash||'').slice(1);if(h&&(TABS.indexOf(h)>=0||h==='tanken'||h==='roadbook'))setTab(h);else if(!(typeof rbRestore==='function'&&rbRestore())){setTab('planung');showStart();}})();
 if('serviceWorker' in navigator&&/^https:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 cloudInit();
 if(window.__RBTEST)window.__RBTEST={S:function(){return S;},C:C,sched:sched,buildPdf:buildPdf,ensureMaps:ensureMaps,wa:wa,getM:function(){return M;},getNeed:function(){return NEED;},flush:flush,q:function(){return{busy:!!mapQ,failed:mapsFailed};},x:function(src){return eval(src);}};
