@@ -1163,6 +1163,7 @@ body.pklkw .tile[data-open="abgaben"],body.pkload .tile[data-open="ladeliste"],b
 #pkabglnk,#pkllnk{margin-top:10px}
 @media (max-width:420px){.pabmeta{grid-template-columns:1fr}.pabs input{width:50px}.pabb{width:34px;height:34px}}
 .abgrp+.abmfb{margin-top:12px}
+.abtsel{grid-column:1/-1}.abtl{display:block;font-size:14px;color:var(--mute);margin-bottom:-4px}.abtl small{font-size:12px}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -3499,7 +3500,7 @@ var ABRTPL=null;LIBS.abrtpl=['abrtpl.js','ABRTPL_DATA'];
 var AKEY='roadbook-abrechnung';
 var ABR_ROWS=[[' Geschäftsführung     ',' Konvoileitung   ',' Presse   ',' Papiere'],['  Team Zentrallager   ',' Team Funk      ',' Team Mitfahrerbetreuung'],[' Team Bulgarien          ',' Team Moldawien   ',' Team Rumänien Ost   ',' Team Albanien'],[' Team Rumänien West    ',' Team Ukraine  ',' Team Beklebung   ',' Team Polen']];
 var ABR_ART=['Mitfahrerbeitrag','Hotel','Verpflegung','Diesel','Benzin','AdBlue','Brückenmaut','LKW Streckenmaut','PKW Vignette','Parkgebühr','Fähre','Material','Sonstiges'];
-var ABR_CUR=[['EUR',1,'Euro – Deutschland, Österreich, Bulgarien (ab 2026), Slowakei, Slowenien, Kroatien, Montenegro, Kosovo'],['BGN',1.95583,'Lew – Bulgarien (Belege bis 2025, fester Kurs)'],['RON','','Leu – Rumänien'],['MDL','','Leu – Moldawien'],['UAH','','Hrywnja – Ukraine'],['PLN','','Złoty – Polen'],['ALL','','Lek – Albanien'],['HUF','','Forint – Ungarn'],['RSD','','Dinar – Serbien'],['CZK','','Krone – Tschechien'],['MKD','','Denar – Nordmazedonien'],['BAM','','Konvertible Mark – Bosnien und Herzegowina']];
+var ABR_CUR=[['EUR',1,'Euro'],['BGN',1.95583,'Lew – Bulgarien (Belege bis 2025, fester Kurs)'],['RON','','Leu – Rumänien'],['MDL','','Leu – Moldawien'],['UAH','','Hrywnja – Ukraine'],['PLN','','Złoty – Polen'],['ALL','','Lek – Albanien'],['HUF','','Forint – Ungarn'],['RSD','','Dinar – Serbien'],['CZK','','Krone – Tschechien'],['MKD','','Denar – Nordmazedonien'],['BAM','','Konvertible Mark – Bosnien und Herzegowina']];
 var CUR_OLD={'Euro':'EUR','Leva':'BGN','Lew':'BGN'};
 function curOf(r){var c=r.cur||'EUR';return CUR_OLD[c]||c;}
 var ABR_MAX=24,ab={},abConfirm=false;
@@ -3734,7 +3735,7 @@ async function abXlsx(){
  for(var k=0;k<ABR_MAX;k++){var rr=16+k,r=AR[k]||{};
   num('A'+rr,xlSerial(r.datum));str('B'+rr,r.art||'');str('C'+rr,r.bez||'');num('D'+rr,pnum(r.beleg));num('E'+rr,pnum(r.betrag));str('F'+rr,r.betrag!==''&&r.betrag!=null?curOf(r):'');num('G'+rr,r.betrag!==''&&r.betrag!=null?pnum(r.kurs):null);
   var e=AR[k]?abEur(r):null;if(e!=null)tot+=e;fml('H'+rr,'IF(OR(E'+rr+'="",G'+rr+'=""),"",E'+rr+'/G'+rr+')',e);if(e==null){var hc=map['H'+rr],vv=hc.getElementsByTagNameNS(NS,'v')[0];if(vv)hc.removeChild(vv);}
-  str('I'+rr,(abMulti()&&AR[k]&&!r.auto?'Tour: '+(r.tour||'gemeinsam')+(r.info?' · ':''):'')+(r.info||''));}
+  str('I'+rr,(abMulti()&&AR[k]&&!r.auto?'Tour: '+rTourTxt(r)+(r.info?' · ':''):'')+(r.info||''));}
  var vor=pnum(ab.vorschuss);fml('H40','SUM(H16:H39)',tot);num('H41',vor);fml('H42','H40-H41',tot-(vor||0));
  str('C44',ab.iban||'');num('B46',xlSerial(ab.datum));
  var out='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/,'');
@@ -6530,13 +6531,15 @@ var _xOpen2=xOpen;xOpen=function(pid){_xOpen2.apply(this,arguments);if(pid==='pd
 /* ===== Abrechnung zweigleisig: eine Tour, das ganze Land oder ausgewählte Touren, aufteilbar nach Tour ===== */
 function abScope(){var m=ab.scope||(bTourSel()?'tour':(tourSelL()?'sel':'land'));if(m==='tour'&&!bTourSel())m='land';return m;}
 function abMulti(){return abScope()!=='tour';}
-function abTours(){var r=regionOf(),L=(TOURS[r]||[]).slice();(S.beitrList||[]).forEach(function(e){var p=(e.s||'').split('|');if(p[0]===r&&p[1]&&L.indexOf(p[1])<0)L.push(p[1]);});ab.rows.forEach(function(x){if(x.tour&&L.indexOf(x.tour)<0)L.push(x.tour);});return L;}
+function abTours(){var r=regionOf(),L=(TOURS[r]||[]).slice();(S.beitrList||[]).forEach(function(e){var p=(e.s||'').split('|');if(p[0]===r&&p[1]&&L.indexOf(p[1])<0)L.push(p[1]);});ab.rows.forEach(function(x){rTours(x).forEach(function(t){if(L.indexOf(t)<0)L.push(t);});});return L;}
+function rTours(r){return Array.isArray(r.tours)?r.tours:(r.tour?[r.tour]:[]);}
+function rTourTxt(r){var L=rTours(r);return L.length?L.join(', '):'gemeinsam';}
 function abSelTours(){var m=abScope();if(m==='tour')return [S.tour];if(m==='land')return null;var s=(ab.scopeTours||[]).slice();if(!s.length&&bTourSel())s=[S.tour];if(!s.length&&tourSelL())s=tourSelL().slice();return s;}
 function abBList(){var r=regionOf();if(!r)return [];var sel=abSelTours();return (S.beitrList||[]).filter(function(e){if(!e.s)return true;var p=e.s.split('|');if(p[0]!==r)return false;if(!sel||!p[1])return true;return sel.indexOf(p[1])>=0;});}
 function abScopeTxt(){var r=regionOf();if(!r)return '';var m=abScope();return m==='tour'?r+' – '+S.tour:m==='land'?r+' (alle Touren)':r+': '+(abSelTours().join(', ')||'keine Tour gewählt');}
 function abByTour(){var g={},o=[],add=function(t){if(!g[t]){g[t]={t:t,aus:0,beitr:0,n:0,pos:0};o.push(g[t]);}return g[t];};
  (abSelTours()||abTours()).forEach(add);
- ab.rows.forEach(function(r){var e=abEur(r);if(e==null)return;var x=add(r.tour||'');x.aus+=e;x.pos++;});
+ ab.rows.forEach(function(r){var e=abEur(r);if(e==null)return;var L=rTours(r);if(!L.length)L=[''];L.forEach(function(t){var x=add(t);x.aus+=e/L.length;x.pos++;});});
  if(ab.mfb!==false)abBList().forEach(function(e){if(!e.paid)return;var x=add((e.s||'').split('|')[1]||'');x.beitr+=bAmt(e);x.n++;});
  return o.filter(function(x){return x.aus||x.beitr;}).sort(function(a,b){return (a.t?0:1)-(b.t?0:1)||a.t.localeCompare(b.t,'de');});}
 function abScopeHtml(){if(!regionOf())return '';var m=abScope(),r=regionOf(),T=abTours(),sel=abSelTours()||[];
@@ -6546,7 +6549,10 @@ function abScopeHtml(){if(!regionOf())return '';var m=abScope(),r=regionOf(),T=a
  if(m==='sel')h+='<div class="abtours">'+T.map(function(t){return '<label class="abtc"><input type="checkbox" data-abt="'+esc(t)+'"'+(sel.indexOf(t)>=0?' checked':'')+'><span>'+esc(t)+'</span></label>';}).join('')+'</div>';
  h+='<p class="small mute">'+(m==='tour'?'Nur Beiträge dieser Tour. Für eine gesammelte Abrechnung mehrerer Touren „Alle Touren“ oder „Auswahl“ wählen.':'Beiträge aller gewählten Touren kommen in diese Abrechnung. Bei jeder Ausgabe kannst du die Tour angeben, dann zeigt die Abrechnung die Aufteilung je Tour.')+'</p></div>';
  return h;}
-function abTourSel(r,b){if(!abMulti()||!regionOf())return '';var T=abTours();return '<div><label for="'+b+'tour">Tour</label><select id="'+b+'tour" data-rf="tour"><option value="">gemeinsam (alle)</option>'+T.map(function(t){return '<option'+(r.tour===t?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></div>';}
+function abTourSel(r,b){if(!abMulti()||!regionOf())return '';var T=abTours(),L=rTours(r);return '<div class="abtsel"><span class="abtl">Tour <small>(mehrere möglich, keine = gemeinsam)</small></span><div class="abtours">'+T.map(function(t){return '<label class="abtc"><input type="checkbox" data-rtour="'+esc(t)+'"'+(L.indexOf(t)>=0?' checked':'')+'><span>'+esc(t)+'</span></label>';}).join('')+'</div></div>';}
+$('abr').addEventListener('input',function(e){var t=e.target;if(t.dataset.rtour==null)return;e.stopPropagation();var tr=t.closest('[data-arow]'),r=tr&&ab.rows.find(function(x){return x.id===tr.dataset.arow;});if(!r)return;
+ var L=rTours(r).filter(function(x){return x!==t.dataset.rtour;});if(t.checked)L.push(t.dataset.rtour);r.tours=L;delete r.tour;abSave();abSum();
+ var sp=document.querySelector('#abr .absplit'),nh=abSplitHtml();if(sp){if(nh)sp.outerHTML=nh;else sp.remove();}else if(nh){var ad=$('ab-add');if(ad){var hi=ad.parentNode.querySelector('details.hint');(hi||ad).insertAdjacentHTML('afterend',nh);}}},true);
 function abSplitHtml(){if(!abMulti())return '';var L=abByTour();if(!L.length)return '';
  return '<div class="absplit"><h3 class="abh" style="margin-top:0">Aufteilung nach Touren</h3><div class="scroll"><table><thead><tr><th>Tour</th><th>Ausgaben</th><th>Beiträge</th><th>Saldo</th></tr></thead><tbody>'
   +L.map(function(x){return '<tr><td>'+esc(x.t||'gemeinsam')+(x.n?'<small>'+x.n+(x.n===1?' Person':' Personen')+'</small>':'')+'</td><td>'+eurf(x.aus)+'</td><td>'+(x.beitr?eurf(-x.beitr):'–')+'</td><td><b>'+eurf(x.aus-x.beitr)+'</b></td></tr>';}).join('')
@@ -7467,7 +7473,7 @@ async function jaDec(s){var b=atob(String(s).replace(/^v1:/,'')),u=new Uint8Arra
 async function jaId(y,reg,tour){var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(jaKey().t+'|'+y+'|'+reg+'|'+tour));return rbHex(new Uint8Array(d)).slice(0,32);}
 /* Momentaufnahme ohne Namen, Kennzeichen, Telefonnummern */
 function jaSnap(yForce){var y=yForce||+(String(S.date||'').slice(0,4))||new Date().getFullYear(),reg=regionOf()||'',tour=S.tour==='*'?'Alle Touren':(S.tour||'');
- var rows=(ab.rows||[]).map(function(r){var e=abEur(r);return {d:r.datum||'',a:r.art||'Sonstiges',b:String(r.bez||'').slice(0,80),v:parseFloat(String(r.betrag).replace(',','.'))||0,c:curOf(r),e:e==null?null:Math.round(e*100)/100,t:r.tour||''};});
+ var rows=(ab.rows||[]).map(function(r){var e=abEur(r);return {d:r.datum||'',a:r.art||'Sonstiges',b:String(r.bez||'').slice(0,80),v:parseFloat(String(r.betrag).replace(',','.'))||0,c:curOf(r),e:e==null?null:Math.round(e*100)/100,t:rTours(r).join(', ')};});
  var byArt={},sum=0;rows.forEach(function(r){if(r.e!=null){byArt[r.a]=(byArt[r.a]||0)+r.e;sum+=r.e;}});
  var pk={};try{var c=jvCur();pk={total:c.pk||0,cat:c.cat||{},km:c.km||0,fz:c.fz||0};}catch(e){}
  var fz={pkw:num(S.pkw),lkw:num(S.lkw),bus:num(S.bus)};
