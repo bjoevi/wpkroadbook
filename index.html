@@ -1135,7 +1135,34 @@ details.fnd{border:1px solid var(--line);border-radius:12px;padding:0 12px;margi
 .pfree{grid-column:1/-1;height:16px;border-radius:4px;background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--mute) 30%,transparent) 6px 8px);font-size:10px;text-align:center;color:var(--mute);line-height:16px}
 .pcell.sel{border:2.5px solid var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);z-index:2;transform:none}
 .pagleg .pagk{margin-right:5px}
-@media (max-width:420px){.ptruck{padding:0 9px}.pcell{height:62px}.pv{font-size:17px}.pag{font-size:10px}.pcab{margin:0 22px}}/*XCSSE*/
+@media (max-width:420px){.ptruck{padding:0 9px}.pcell{height:62px}.pv{font-size:17px}.pag{font-size:10px}.pcab{margin:0 22px}}
+/* Abgabe am Stellplatz */
+body.pklkw .tile[data-open="abgaben"],body.pkload .tile[data-open="ladeliste"],body.pklkw #addabg,#v-paeckchen .vbtn[data-voice]{display:none!important}
+.pabh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pab{display:grid;gap:10px}
+.pabtop{display:flex;gap:12px;align-items:flex-start}
+.pabmic{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);cursor:pointer;box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 40%,transparent)}
+.pabmic .ico{width:26px;height:26px}.pabmic:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.pabmic.on{background:var(--crit);animation:pabp 1.2s ease-in-out infinite}
+@keyframes pabp{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--crit) 45%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+.pabin{flex:1;min-width:0}.pabin label{margin-top:0}.pabst{margin:4px 0 0;min-height:1.2em}
+.pabrows{display:grid;gap:6px}
+.pabr{display:flex;align-items:center;gap:10px;padding:7px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}
+.pabr.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}.pabr.bad{border-color:var(--crit)}
+.pabr .sxd{flex:none;width:12px;height:12px;border-radius:3px}
+.pabl{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.pabl b{font-size:14px}.pabl small{font-size:12px;color:var(--mute)}.pabr.bad small{color:var(--crit)}
+.pabs{display:flex;align-items:center;gap:4px;flex:none}
+.pabs input{width:58px;text-align:center;padding:8px 4px;margin:0;font-size:16px;font-weight:700}
+.pabb{all:unset;box-sizing:border-box;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--soft);font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
+.pabb:focus-visible{outline:3px solid var(--accent)}
+.pabmeta{align-items:end}.pabgo button{width:100%}
+.pabhist{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:4px;font-size:13px}
+.pabhr{display:flex;align-items:center;gap:8px}.pabhr span{flex:1;min-width:0;color:var(--mute)}.pabhr .bx{min-width:28px}
+.pabload{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.pabload summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.pabempty{margin:0 0 4px}
+#pkabglnk,#pkllnk{margin-top:10px}
+@media (max-width:420px){.pabmeta{grid-template-columns:1fr}.pabs input{width:50px}.pabb{width:34px;height:34px}}
+/*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
 .devqr{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.devqr>div{flex:1;min-width:200px}.devh{margin:12px 0 6px;font-size:14px}
@@ -1808,7 +1835,7 @@ input.mfn{font-weight:600;border-color:var(--crit)}
 <div class="bclr"><button type="button" class="danger" id="bestClr"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span>Alle Päckchen löschen</span></button><p class="small" id="bestClrInfo" hidden>Löscht die Ladeliste und die Belegung aller Lkw im Ladeplan. Erfasste Abgaben bleiben erhalten. Zum Bestätigen noch einmal tippen.</p></div></fieldset></div>
 <div class="panel"><h2>Noch an Bord</h2><div class="sum" id="psum"></div><div id="rest"></div></div>
 <div class="panel"><h2>Ladeplan Auflieger</h2>
-<p class="small" style="margin-top:-4px">Sattelzug mit Auflieger 13,60 m, 33 Palettenstellplätze. Die große Zahl zeigt die Päckchen, die auf dem Stellplatz nach allen Abgaben noch verfügbar sind. Klick auf einen Stellplatz zeigt und bearbeitet seine Ladung.</p>
+<p class="small" style="margin-top:-4px">Tippe auf einen Stellplatz, um dort eine Abgabe zu erfassen, per Sprache oder von Hand. Die große Zahl zeigt, was auf dem Platz noch da ist.</p>
 <button type="button" class="vbtn" data-voice><span class="stdot"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span><span class="stt"><b class="stn">Per Sprache erfassen</b><span class="stm">z. B. „Von Platz 11 fünfmal Kindergarten Mädchen und dreimal Grundschule Jungen“</span></span></button><div id="ladeplan"></div></div>
 <div class="panel"><h2>Abgaben</h2><button type="button" class="vbtn" data-voice><span class="stdot"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg></span><span class="stt"><b class="stn">Per Sprache erfassen</b><span class="stm">z. B. „Von Platz 11 fünfmal Kindergarten Mädchen und dreimal Grundschule Jungen“</span></span></button><div id="abglist"></div>
 <button type="button" class="stadd" id="addabg"><span class="stins">+</span>Abgabe erfassen</button></div>
@@ -3201,7 +3228,7 @@ function drawAbg(){
   +'<h4 class="gh">Abgegebene Päckchen</h4><div class="scroll">'+grid('data-p',a.id,a.pk||{})+'</div><div class="awarn">'+abgWarn(a)+'</div>'+(a.von?'<span class="small">erfasst von '+esc(C.members[String(a.von).toLowerCase()]||a.von)+'</span>':'')
   +fotoStrip(a)+'<div class="stact"><span class="sp"></span><button type="button" class="mini danger" data-act="delabg">'+i2('trash')+'Löschen</button></div></div></div>';
  });
- $('abglist').innerHTML=h||'<p class="mute">Noch keine Abgabe erfasst. Mit „Abgabe erfassen“ trägst du die erste ein.</p>';try{fotoFill($('abglist'));}catch(e){}
+ $('abglist').innerHTML=h||'<p class="mute">Noch keine Abgabe erfasst. Abgaben erfasst du im Ladeplan direkt am Stellplatz.</p>';try{fotoFill($('abglist'));}catch(e){}
  var names=[];if(T().ziel.name)names.push(T().ziel.name);S.teams.forEach(function(t){if(t.ziel&&t.ziel.name&&names.indexOf(t.ziel.name)<0)names.push(t.ziel.name);});S.abgaben.forEach(function(a){if(a.ort&&names.indexOf(a.ort)<0)names.push(a.ort);});
  $('ortliste').innerHTML=names.map(function(n){return '<option value="'+esc(n)+'">';}).join('');
 }
@@ -3928,7 +3955,7 @@ function drawBericht(){var host=$('brbody');if(!host)return;var b=brNorm(),st=br
    +'<div class="brvlist">'+ab.map(function(a){var p=brPk(a.pk),L=a.lkw?lkwList().find(function(x){return lkwKey(x)===a.lkw;}):null;
     return '<div class="brv"><div class="brvh"><span class="stdot gdot">'+i2('pin')+'</span><span class="stt"><span class="stk">'+esc(dde(a.datum)||'Datum offen')+(L?' · '+esc(L.o.ruf||L.lab):'')+'</span><b class="stn'+(a.ort?'':' open')+'">'+esc(a.ort||'Ort offen')+'</b><span class="stm">'+esc([p.j?p.j+' Jungen':'',p.m?p.m+' Mädchen':'',p.u?p.u+' Unisex':''].filter(Boolean).join(' · ')||'Noch keine Päckchen eingetragen')+'</span></span><span class="gcnt"><b>'+(p.j+p.m+p.u)+'</b>Päckchen</span></div>'
      +'<textarea id="br-vn-'+a.id+'" data-vn="'+a.id+'" rows="2" placeholder="Wie lief die Übergabe? Einrichtung, Empfang, Besonderheiten …">'+esc(b.vnote[a.id]||'')+'</textarea></div>';}).join('')+'</div>'
-   :'<button type="button" class="stadd" data-goto="abgaben"><span class="stins">'+i2('gift')+'</span>Abgaben unter Päckchen erfassen</button>')
+   :'<button type="button" class="stadd" data-goto="ladeplan"><span class="stins">'+i2('gift')+'</span>Abgaben im Ladeplan erfassen</button>')
   +'<label for="br-vtext" style="margin-top:12px">Weitere Anmerkungen zur Verteilung</label><textarea id="br-vtext" data-bf="vtext" rows="3" placeholder="z. B. Verteilung in Schulen und Kindergärten, Mengen, was gefehlt hat …">'+esc(b.vtext)+'</textarea></section>';
  h+='<section class="brsec" id="br-stat">'+brSecHead('','chart','idot','Statistik','Automatisch aus Ladeliste, Abgaben, Strecke, Fahrzeugen und Tankprotokoll. Kommt so auch ins PDF.')+'<div id="brstatbody">'+brStatHtml()+'</div></section>';
  h+='<section class="brsec" id="br-orga">'+brSecHead('','star','mdot','Organisation','Tippe eine Bewertung an. Ein Kommentar ist freiwillig.')+'<div class="brorga">'+BR_ORGA.map(function(o){var v=b.orga[o[0]]||0;
@@ -5976,7 +6003,7 @@ function fmDraw(){var host=$('fmbody');if(!host)return;
  var K=(S.kontakte||[]).filter(function(k){return String(k.tel||'').replace(/\D/g,'').length>=3;});
  var ord={leitung:0,med:2,notruf:3};K.sort(function(a,b){var x=ord[kKind(a)],y=ord[kKind(b)];return (x==null?1:x)-(y==null?1:y);});
  h+='<h3 class="fmh3">Anrufen</h3><div class="fmcall"><a class="fmbtn crit" href="tel:112">'+i2('phone')+'112 Notruf</a>'+K.slice(0,8).map(function(k){return '<a class="fmbtn" href="'+esc(telHref(k.tel))+'">'+(kPhoto(k.name)?'<span class="fmav"><img src="'+esc(kPhoto(k.name))+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>':i2('phone'))+'<span><b>'+esc(k.name||k.rolle||'Kontakt')+'</b>'+(k.rolle&&k.name?'<small>'+esc(k.rolle)+'</small>':'')+'</span></a>';}).join('')+'</div>';
- h+='<div class="fmfoot"><label class="fmwl"><input type="checkbox" id="fmwl"'+(FM.want?' checked':'')+'> Bildschirm nicht ausschalten</label><button type="button" class="mini" data-fmgo="abgaben">'+i2('gift')+'Abgabe erfassen</button></div>';
+ h+='<div class="fmfoot"><label class="fmwl"><input type="checkbox" id="fmwl"'+(FM.want?' checked':'')+'> Bildschirm nicht ausschalten</label><button type="button" class="mini" data-fmgo="ladeplan">'+i2('gift')+'Päckchen abgeben</button></div>';
  host.innerHTML=h;
  if(!FM.tm)FM.tm=setInterval(function(){if(APP.pid==='fahrer'&&document.visibilityState==='visible')fmDraw();},30000);}
 async function fmWake(on){FM.want=on;try{if(on){if(navigator.wakeLock&&(!FM.wl||FM.wl.released))FM.wl=await navigator.wakeLock.request('screen');}else if(FM.wl){await FM.wl.release();FM.wl=null;}}catch(e){if(on)toast('Bildschirm-Sperre lässt sich in diesem Browser nicht verhindern.');}}
@@ -7604,6 +7631,93 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(b.dataset.sure!=='1'){b.dataset.sure='1';if(inf)inf.hidden=false;if(sp)sp.textContent='Wirklich alle Päckchen löschen?';clearTimeout(b._t);b._t=setTimeout(function(){b.dataset.sure='';if(inf)inf.hidden=true;if(sp)sp.textContent='Alle Päckchen löschen';},6000);return;}
  clearTimeout(b._t);b.dataset.sure='';if(inf)inf.hidden=true;if(sp)sp.textContent='Alle Päckchen löschen';
  S.bestand={};S.paletten={};try{selP=0;}catch(x){}touch('bestand');try{drawBest();}catch(x){}try{drawLadeplan();}catch(x){}try{calcPk();}catch(x){}try{dashRefresh&&dashRefresh();}catch(x){}toast('Alle geladenen Päckchen und die Belegung im Ladeplan sind gelöscht. Abgaben bleiben erhalten.');});
+
+/* ===== Abgabe direkt am Stellplatz (mit Spracheingabe) ===== */
+var PAB={pk:{},txt:'',ort:null,rec:null,on:false,ask:null};
+function pabReset(){PAB.pk={};PAB.txt='';PAB.ask=null;pabStop();}
+function pabOrt(){if(PAB.ort!=null)return PAB.ort;var last=S.abgaben[S.abgaben.length-1];return (last&&last.ort)||T().ziel.name||'';}
+function pabKeys(st){var o=[];SX.forEach(function(v){AG.forEach(function(a){var k=v[0]+a[0];if(num(st.ld[k])>0)o.push(k);});});return o;}
+function pabRowsHtml(st){var ks=pabKeys(st);
+ return ks.map(function(k){var av=num(st.ld[k])-num(st.u[k]),n=num(PAB.pk[k]),bad=n>Math.max(0,av);
+  return '<div class="pabr'+(n?' on':'')+(bad?' bad':'')+'"><span class="sxd" style="background:'+SXC[k[0]]+'"></span><span class="pabl"><b>'+esc(vLabel(k))+'</b><small>'+(bad?'nur '+Math.max(0,av)+' da':'noch '+av+(n?' → danach '+(av-n):''))+'</small></span>'
+   +'<span class="pabs"><button type="button" class="pabb" data-pstep="'+k+'" data-d="-1" aria-label="Eins weniger">−</button><input type="number" min="0" inputmode="numeric" data-pab="'+k+'" value="'+(n||'')+'" placeholder="0" aria-label="Abgabe '+esc(vLabel(k))+'"><button type="button" class="pabb" data-pstep="'+k+'" data-d="1" aria-label="Eins mehr">+</button></span></div>';}).join('');}
+function pabSumTxt(){var t=sumObj(PAB.pk);return t?'Abgabe speichern ('+t+' Päckchen)':'Abgabe speichern';}
+function drawPalEditor(){
+ var ed=$('paled');if(!ed)return;
+ if(!selP){ed.innerHTML='';pabStop();return;}
+ var st=palStats(selL,selP),x=lkwList().find(function(v){return lkwKey(v)===selL;}),edit=palEditable();
+ var nr0=S.paletten[selL]&&S.paletten[selL][selP]&&S.paletten[selL][selP].nr;
+ var h='<div class="palx"><div class="pabh"><b>Stellplatz '+selP+(nr0?' · Palette '+esc(nr0):'')+(x?' · '+esc(lkwName(x)):'')+'</b><button type="button" class="mini" data-act="palclose" aria-label="Stellplatz schließen">Schließen</button></div>';
+ if(st.tot){
+  var sr=!!vSR();
+  h+='<div class="pab"><div class="pabtop"><button type="button" class="pabmic'+(PAB.on?' on':'')+'" data-pmic aria-label="'+(sr?'Abgabe sprechen':'Diktieren')+'">'+i2('mic')+'</button><div class="pabin"><label for="pabtxt">Abgabe sprechen oder tippen</label><input id="pabtxt" value="'+esc(PAB.txt)+'" placeholder="z. B. fünf Grundschule Jungen und drei Kita Mädchen" autocomplete="off"><p class="small pabst" id="pabst" aria-live="polite">'+(PAB.on?'Ich höre zu …':(sr?'Mikrofon antippen und sprechen.':'Tippe ins Feld und nutze das Mikrofon deiner Tastatur.'))+'</p></div></div>'
+   +'<div class="pabrows" id="pabrows">'+pabRowsHtml(st)+'</div>'
+   +'<div class="g2 pabmeta"><div><label for="pabort">Ort der Abgabe</label><input id="pabort" list="ortliste" value="'+esc(pabOrt())+'"></div><div class="pabgo"><button type="button" class="primary" data-pabok'+(sumObj(PAB.pk)?'':' disabled')+'>'+pabSumTxt()+'</button></div></div></div>';
+ }else h+='<p class="small pabempty">'+(edit?'Auf diesem Stellplatz ist noch nichts geladen. Trag unten ein, was hier steht.':'Auf diesem Stellplatz ist nichts geladen.')+'</p>';
+ var ab=S.abgaben.filter(function(a){return a.lkw===selL&&num(a.platz)===selP;});
+ if(ab.length)h+='<div class="pabhist"><b>Bisher abgegeben</b>'+ab.map(function(a){return '<div class="pabhr"><span>'+esc([dde(a.datum),a.ort].filter(Boolean).join(' · ')||'Abgabe')+'</span><b>'+sumObj(a.pk)+'</b><button type="button" class="bx" data-pabdel="'+a.id+'" aria-label="Abgabe löschen">'+(PAB.ask===a.id?'Löschen?':'×')+'</button></div>';}).join('')+'</div>';
+ if(edit){h+='<details class="pabload"'+(st.tot?'':' open')+'><summary>Ladung dieses Stellplatzes '+(st.tot?'bearbeiten':'eintragen')+'</summary><div class="scroll"><table class="pt"><tr><th></th>'+SX.map(function(v){return '<th><i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:'+SXC[v[0]]+'"></i>'+v[1]+'</th>';}).join('')+'</tr>';
+  AG.forEach(function(a){h+='<tr><th>'+a[1]+'</th>'+SX.map(function(v){var k=v[0]+a[0],l=num(st.ld[k]),u=num(st.u[k]),r=l-u;
+   return '<td><input type="number" min="0" id="pal-'+k+'" data-pal="'+k+'" aria-label="Geladen '+v[1]+' '+a[1]+'" value="'+(l||'')+'"><small class="'+(r<0?'neg':'')+'">'+(u?r+' verfügbar, '+u+' abgegeben':(l?l+' verfügbar':''))+'</small></td>';}).join('')+'</tr>';});
+  h+='</table></div></details>';}
+ ed.innerHTML=h+'</div>';
+}
+function pabRefresh(){var st=palStats(selL,selP),r=$('pabrows');if(r){var f=document.activeElement,fk=f&&f.dataset&&f.dataset.pab;r.innerHTML=pabRowsHtml(st);if(fk){var n=r.querySelector('[data-pab="'+fk+'"]');if(n){n.focus();try{var v=n.value.length;n.setSelectionRange(v,v);}catch(e){}}}}
+ var b=document.querySelector('[data-pabok]');if(b){b.disabled=!sumObj(PAB.pk);b.textContent=pabSumTxt();}}
+function pabParse(){var r=vParse(PAB.txt),st=palStats(selL,selP),ks=pabKeys(st),miss=[];PAB.pk={};
+ Object.keys(r.items).forEach(function(k){if(ks.indexOf(k)<0)miss.push(vLabel(k));else PAB.pk[k]=r.items[k];});
+ pabRefresh();var s=$('pabst');if(s&&!PAB.on){var m=[];if(miss.length)m.push('Nicht auf diesem Platz: '+miss.join(', ')+'.');if(r.unclear.length)m.push('Nicht verstanden: „'+r.unclear.join('“, „')+'“.');if(!m.length&&PAB.txt.trim())m.push(sumObj(PAB.pk)?'Bitte prüfen und speichern.':'Keine Päckchen erkannt. Nenne Anzahl, Altersgruppe und Jungen, Mädchen oder Unisex.');s.textContent=m.join(' ');}}
+function pabStart(){var SR=vSR(),t=$('pabtxt');if(!SR){if(t)t.focus();return;}pabStop();
+ var r=new SR();r.lang='de-DE';r.interimResults=true;r.continuous=false;PAB.rec=r;PAB.on=true;var m=document.querySelector('[data-pmic]');if(m)m.classList.add('on');var s=$('pabst');if(s)s.textContent='Ich höre zu …';
+ r.onresult=function(ev){var x='';for(var i=0;i<ev.results.length;i++)x+=ev.results[i][0].transcript;PAB.txt=x;var t2=$('pabtxt');if(t2)t2.value=x;pabParse();};
+ r.onerror=function(ev){var m2={'not-allowed':'Mikrofon nicht erlaubt. Bitte freigeben oder ins Feld tippen.','no-speech':'Nichts gehört. Tippe nochmal aufs Mikrofon.','network':'Spracherkennung braucht Internet. Du kannst auch ins Feld tippen.','audio-capture':'Kein Mikrofon gefunden.'}[ev.error];var s2=$('pabst');if(m2&&s2)s2.textContent=m2;};
+ r.onend=function(){PAB.on=false;var m3=document.querySelector('[data-pmic]');if(m3)m3.classList.remove('on');var s3=$('pabst');if(s3&&/höre/.test(s3.textContent)){s3.textContent='';pabParse();if(!s3.textContent)s3.textContent='Mikrofon antippen und sprechen.';}};
+ try{r.start();}catch(e){PAB.on=false;}}
+function pabStop(){PAB.on=false;try{if(PAB.rec)PAB.rec.stop();}catch(e){}PAB.rec=null;}
+function pabSave(){var tot=sumObj(PAB.pk);if(!tot||!selP)return;var ort=(($('pabort')||{}).value||'').trim(),d=new Date().toISOString().slice(0,10),lk=selL,p=selP;PAB.ort=ort;
+ var a=S.abgaben.find(function(x){return x.lkw===lk&&num(x.platz)===p&&x.datum===d&&String(x.ort||'').trim().toLowerCase()===ort.toLowerCase();});
+ if(!a){a={id:rid(),ort:ort,datum:d,pk:{},von:C.user?meTag():'',lkw:lk,platz:p};S.abgaben.push(a);}
+ Object.keys(PAB.pk).forEach(function(k){a.pk[k]=num(a.pk[k])+num(PAB.pk[k]);});
+ touch('abgabe:'+a.id);pabReset();drawAbg();calcPk();drawPalView();drawPalEditor();
+ var st=palStats(lk,p),msg=tot+' Päckchen von Stellplatz '+p+' abgegeben. Dort noch '+Math.max(0,st.rem)+'.';toast(msg);
+ try{if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(msg);u.lang='de-DE';speechSynthesis.cancel();speechSynthesis.speak(u);}}catch(e){}
+ var s=$('pabst');if(s)s.textContent='Gespeichert. Für die nächste Abgabe wieder aufs Mikrofon tippen.';}
+$('ladeplan').addEventListener('click',function(e){var t=e.target;
+ if(t.closest('[data-pmic]')){if(PAB.on)pabStop();else pabStart();return;}
+ var sb=t.closest('[data-pstep]');if(sb){var k=sb.dataset.pstep;PAB.pk[k]=Math.max(0,num(PAB.pk[k])+(+sb.dataset.d));if(!PAB.pk[k])delete PAB.pk[k];pabRefresh();return;}
+ if(t.closest('[data-pabok]')){pabSave();return;}
+ var db=t.closest('[data-pabdel]');if(db){var id=db.dataset.pabdel;if(PAB.ask!==id){PAB.ask=id;drawPalEditor();return;}
+  S.abgaben=S.abgaben.filter(function(a){return a.id!==id;});PAB.ask=null;touch('abgabe:'+id);drawAbg();calcPk();drawPalView();drawPalEditor();toast('Abgabe gelöscht.');}
+});
+$('ladeplan').addEventListener('input',function(e){var t=e.target;
+ if(t.id==='pabtxt'){PAB.txt=t.value;pabParse();return;}
+ if(t.id==='pabort'){PAB.ort=t.value;return;}
+ var k=t.dataset.pab;if(k){var n=Math.max(0,Math.round(num(t.value)));if(n)PAB.pk[k]=n;else delete PAB.pk[k];
+  var st=palStats(selL,selP),av=num(st.ld[k])-num(st.u[k]),row=t.closest('.pabr');if(row){row.classList.toggle('on',!!n);row.classList.toggle('bad',n>Math.max(0,av));var sm=row.querySelector('small');if(sm)sm.textContent=n>Math.max(0,av)?'nur '+Math.max(0,av)+' da':'noch '+av+(n?' → danach '+(av-n):'');}
+  var b=document.querySelector('[data-pabok]');if(b){b.disabled=!sumObj(PAB.pk);b.textContent=pabSumTxt();}}
+});
+/* Platzwechsel setzt die Eingabe zurück */
+(function(){var pp=null;var o=drawPalView;drawPalView=function(){if(selP!==pp){pp=selP;pabReset();}return o.apply(this,arguments);};})();
+
+/* Übersicht: nach der Ladeliste nur Ladeplan und Bestand */
+function pkMode(){var hasL=lkwList().length>0,loaded=!!(sumObj(S.bestand)||sumObj(palAll()));
+ document.body.classList.toggle('pklkw',hasL);document.body.classList.toggle('pkload',loaded);
+ var r=$('pkabglnk');if(!r){var rest=$('rest');if(rest){r=document.createElement('div');r.id='pkabglnk';rest.parentNode.appendChild(r);}}
+ if(r)r.innerHTML=S.abgaben.length?'<button type="button" class="linkbtn" data-open="abgaben">Alle '+S.abgaben.length+' Abgaben ansehen (Ort, Datum, Fotos)</button>':'';
+ var l=$('pkllnk');if(!l){var lp=$('ladeplan');if(lp){l=document.createElement('div');l.id='pkllnk';lp.parentNode.appendChild(l);}}
+ if(l)l.innerHTML=loaded&&!document.body.classList.contains('helfer')?'<button type="button" class="linkbtn" data-open="ladeliste">Ladeliste ansehen oder neu einlesen</button>':'';}
+(function(){var o=calcPk;calcPk=function(){var r=o.apply(this,arguments);try{pkMode();}catch(e){}return r;};})();
+(function(){var o=fabUpdate;fabUpdate=function(){o.apply(this,arguments);var f=$('fab');if(f&&APP.pid==='abgaben'&&lkwList().length)f.hidden=true;};})();
+setTimeout(function(){try{delete FABC.ladeplan;FABC.abgaben=[['Abgabe von Hand','#addabg']];}catch(e){}},0);
+function dashPk(){var d=brStatData(),ld=d.ld,ab=d.ab,bord=Math.max(0,ld-ab),hf=document.body.classList.contains('helfer'),hasL=lkwList().length>0;
+ var go=hasL?'<button type="button" class="dbtn pri big" data-dgo="ladeplan">'+ico('plan')+'Ladeplan öffnen</button>':'<button type="button" class="dbtn pri big" data-dgo="abgaben" data-dadd="addabg">'+ico('gift')+'Abgabe erfassen</button>';
+ if(!ld&&!ab)return '<div class="dcard dempty"><span class="dei">'+ico('gift')+'</span><b>Noch keine Päckchen geladen</b><p class="small mute">'+(hf?'Sobald die Tourleitung die Ladeliste einliest, siehst du hier, was an Bord ist.':'Lies die Ladeliste ein (Foto, PDF oder Excel). Danach erfasst du die Abgaben direkt am Stellplatz im Ladeplan.')+'</p>'
+  +(hf?'':'<div class="dact"><button type="button" class="dbtn pri" data-dgo="ladeliste">'+ico('list')+'Ladeliste einlesen</button></div>')+'</div>';
+ return '<div class="dcard dpk">'+uxRing(ld?ab/ld:0,112,uxN(ab),ld?'von '+uxN(ld)+' verteilt':'verteilt')+'<div class="dstats"><div><b>'+uxN(ld)+'</b><span>geladen</span></div><div><b>'+uxN(ab)+'</b><span>verteilt</span></div><div class="'+(bord?'hot':'')+'"><b>'+uxN(bord)+'</b><span>noch an Bord</span></div></div></div>'
+  +'<div class="dcard dages">'+(function(){var mx=Math.max.apply(null,d.age.map(function(g){return g.t;}))||1;return d.age.map(function(g){var p=g.ld?g.t/g.ld:g.t/mx;return '<div class="dage"><span class="dal">'+esc(g.l)+'<small>'+esc(g.r)+'</small></span><span class="dbar"><i style="width:'+(p*100).toFixed(1)+'%"></i></span><span class="dan">'+uxN(g.t)+(g.ld?' / '+uxN(g.ld):'')+'</span></div>';}).join('');})()+'</div>'
+  +'<div class="dact solo">'+go+'</div>';}
+DASH.paeckchen=dashPk;try{DASHC={};}catch(e){}
+try{pkMode();}catch(e){}
 
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
