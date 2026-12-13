@@ -1182,6 +1182,14 @@ body[data-area="abrechnung"]{--accent:#2b5ea7;--soft:#e7eef8}
 :root[data-theme="dark"] body[data-area="paeckchen"]{--accent:#ff8f8a;--accent-ink:#2a0b0c;--soft:#2c1d1f}
 :root[data-theme="dark"] body[data-area="abrechnung"]{--accent:#8fb6f5;--accent-ink:#0a1830;--soft:#1b2433}
 #palsvg{overflow:visible}
+
+/* WhatsApp-Einladung */
+.wainv{margin:12px 0;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);display:grid;gap:8px}
+.waih{display:flex;align-items:center;gap:10px}.wadot{background:#25d36633;color:#128c4a}
+.wainv label{margin:0}.wainv .small{margin:0}
+.waflow{display:grid;gap:4px;padding:12px;border-radius:10px;background:var(--soft)}.wan{font-size:20px}
+.wabtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.wabtns .wago{flex:1;min-height:48px;background:#1f9d55;border-color:#1f9d55;color:#fff}
+.waflow.done{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -7784,6 +7792,38 @@ function updGo(){if(!UPD.pending)return;if(!updSafe()){setTimeout(updGo,3000);re
 function updCheck(){if(UPD.pending)return;updTag().then(function(t){if(!t)return;if(!UPD.tag){UPD.tag=t;return;}if(t!==UPD.tag){UPD.pending=true;updGo();}});}
 if(/^https:/.test(location.protocol)){updCheck();setInterval(updCheck,3*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)updCheck();});window.addEventListener('focus',updCheck);
  try{if(sessionStorage.getItem('roadbook-upd')){sessionStorage.removeItem('roadbook-upd');setTimeout(function(){toast('Die App wurde auf die neueste Version aktualisiert.');},1200);}}catch(e){}}
+
+/* ===== WhatsApp-Gruppe: Einladungslink an alle Mitfahrer einer Tour ===== */
+var WA={key:'',i:0};
+function waStore(k){var M=S.mf;if(!M.wa)M.wa={};return M.wa[k]||(M.wa[k]={link:'',sent:{}});}
+function waPeople(k){var p=k.split('|'),s=mfStat(p[0],p[1]);return s.p.slice().sort(function(a,b){return a.n.localeCompare(b.n,'de');});}
+function waNum(p){return telIntl(p.tel,CC[p.cc]||'49').replace(/[^0-9]/g,'');}
+function waText(k,p){var t=k.split('|'),v=String(p.n||'').trim().split(/\s+/)[0]||'';return 'Hallo '+v+', hier ist die WhatsApp-Gruppe für unsere Tour '+t[1]+' ('+t[0]+') beim Weihnachtspäckchenkonvoi. Tritt bitte über diesen Link bei: '+waStore(k).link;}
+function waOk(l){return /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,}/.test(String(l||'').trim());}
+function waHtml(k){var st=waStore(k),P=waPeople(k),withT=P.filter(function(p){return waNum(p).length>=8;}),sent=withT.filter(function(p){return st.sent[p.id];}).length,ok=waOk(st.link);
+ var h='<div class="wainv" data-wak="'+esc(k)+'"><div class="waih"><span class="stdot wadot">'+i2('users')+'</span><span class="stt"><b class="stn">WhatsApp-Gruppe</b><span class="stm">'+(withT.length?sent+' von '+withT.length+' eingeladen':'Niemand mit Telefonnummer')+(P.length>withT.length?' · '+(P.length-withT.length)+' ohne Nummer':'')+'</span></span></div>'
+  +'<label for="wal-'+esc(k)+'">Einladungslink der Gruppe</label><input id="wal-'+esc(k)+'" data-walink inputmode="url" autocomplete="off" placeholder="https://chat.whatsapp.com/…" value="'+esc(st.link)+'">'
+  +'<p class="small">Gruppe in WhatsApp erstellen → Gruppeninfo → „Per Link einladen“ → Link kopieren und hier einfügen.</p>';
+ if(WA.key===k&&ok){var L=withT,i=WA.i;while(i<L.length&&st.sent[L[i].id]&&WA.skipSent)i++;
+  if(i>=L.length){h+='<div class="waflow done"><b>Fertig.</b> Alle '+L.length+' Personen mit Nummer sind durchgegangen.<button type="button" class="mini" data-waend>Schließen</button></div>';}
+  else{var p=L[i];h+='<div class="waflow"><span class="small">Person '+(i+1)+' von '+L.length+(st.sent[p.id]?' · schon eingeladen':'')+'</span><b class="wan">'+esc(p.n)+'</b><span class="small">+'+esc(waNum(p))+'</span>'
+   +'<div class="wabtns"><button type="button" class="primary wago" data-wasend="'+esc(p.id)+'">'+'In WhatsApp öffnen</button><button type="button" data-waskip>Überspringen</button><button type="button" class="mini" data-waend>Abbrechen</button></div>'
+   +'<p class="small">WhatsApp öffnet den Chat mit fertiger Nachricht. Dort auf Senden tippen und zurück in die App wechseln.</p></div>';}}
+ else h+='<div class="row"><button type="button" class="'+(ok?'primary':'')+'" data-wastart'+(ok&&withT.length?'':' disabled')+'>'+(sent?'Weiter einladen':'Alle einladen')+' ('+withT.length+')</button>'+(sent?'<button type="button" class="mini" data-wareset>Liste zurücksetzen</button>':'')+'</div>'+(st.link&&!ok?'<p class="wn">Das sieht nicht wie ein WhatsApp-Gruppenlink aus (https://chat.whatsapp.com/…).</p>':'');
+ return h+'</div>';}
+function waInject(){var host=$('mflbody');if(!host||!S.mf)return;host.querySelectorAll('details.mft[data-otour]').forEach(function(d){var k=d.dataset.otour,b=d.querySelector('.mftb');if(!b||!waPeople(k).length)return;var old=b.querySelector('.wainv');var w=document.createElement('div');w.innerHTML=waHtml(k);var n=w.firstChild;if(old)old.replaceWith(n);else{var ap=b.querySelector('[data-mapply]');b.insertBefore(n,ap||null);}});}
+function waRedraw(k){var el=document.querySelector('#mflbody .wainv[data-wak="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]');if(!el)return;var w=document.createElement('div');w.innerHTML=waHtml(k);el.replaceWith(w.firstChild);}
+(function(){var o=drawMfl;drawMfl=function(){var r=o.apply(this,arguments);try{waInject();}catch(e){}return r;};})();
+$('mflbody').addEventListener('input',function(e){var t=e.target;if(t.dataset.walink==null)return;e.stopPropagation();var k=t.closest('[data-wak]').dataset.wak;waStore(k).link=t.value.trim();touch('mitfahrer');
+ var bt=t.closest('.wainv').querySelector('[data-wastart]');if(bt){var ok=waOk(t.value);bt.disabled=!(ok&&waPeople(k).some(function(p){return waNum(p).length>=8;}));bt.classList.toggle('primary',ok);}},true);
+$('mflbody').addEventListener('click',function(e){var b=e.target.closest('[data-wastart],[data-wasend],[data-waskip],[data-waend],[data-wareset]');if(!b)return;e.stopPropagation();var k=b.closest('[data-wak]').dataset.wak,st=waStore(k);
+ var L=waPeople(k).filter(function(p){return waNum(p).length>=8;});
+ if(b.dataset.wastart!=null){WA.key=k;WA.skipSent=true;WA.i=0;}
+ else if(b.dataset.wasend){var p=L.find(function(x){return x.id===b.dataset.wasend;});if(p){var url='https://wa.me/'+waNum(p)+'?text='+encodeURIComponent(waText(k,p));st.sent[p.id]=1;touch('mitfahrer');WA.i=L.indexOf(p)+1;WA.skipSent=false;window.open(url,'_blank');}}
+ else if(b.dataset.waskip!=null){WA.i++;WA.skipSent=false;}
+ else if(b.dataset.wareset!=null){st.sent={};touch('mitfahrer');}
+ else if(b.dataset.waend!=null){WA.key='';}
+ waRedraw(k);},true);
 
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
