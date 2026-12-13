@@ -1084,6 +1084,19 @@ details.fnd{border:1px solid var(--line);border-radius:12px;padding:0 12px;margi
 .dcar .stk,.dcar .stk *{text-transform:none;letter-spacing:normal}.dcar .stkl{text-transform:uppercase;letter-spacing:.04em}
 .dcar .stkt{color:var(--ink,#16231d)}.dcar .stkp{color:var(--ink2,#3b4a44);font-weight:400}.dcar .stks{font-weight:400}
 .dcar .stk .dbtn{flex:0 0 auto;width:auto;min-height:0;height:auto;padding:10px 16px}
+
+/* Planung ruhig und symmetrisch: Zeile 1 Planung | Tour gleich hoch, Zeile 2 Überblick über die ganze Breite */
+.dash .dgrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0}
+@media (min-width:760px){.dash{grid-template-columns:minmax(0,1fr)!important}.dash .dgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.dash .dgrid>.dhero{grid-column:auto!important;display:flex;flex-direction:column;justify-content:space-between}}
+@media (max-width:759px){.dash .dgrid.dfirst>.dhero{order:-1}}
+.dcar{display:flex;flex-direction:column}.dcar .stc{flex:1;padding:12px 0 4px;margin:0;gap:0}
+.stk,.stk.vis{flex:0 0 100%;opacity:1;transform:none;min-height:0;border-radius:14px}
+.stk.now{box-shadow:none}
+.dfg{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:760px){.dfg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1180px){.dfg{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.dash .dgrid>.dhero{justify-content:flex-start!important;gap:10px}.dash .dgrid>.dhero>*:last-child{margin-top:auto}
+@media (max-width:759px){.dash .dgrid>.dhero>*:last-child{margin-top:6px}}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -7718,7 +7731,7 @@ function dashFacts(){var c=function(t,l,v,s,go){return '<button type="button" cl
   +c(0,'Maut',ml.length?(ml.length-mo)+' von '+ml.length:'–',ma?ma+' mit Aufgabe für Fahrende':(mo?mo+' Länder noch offen':'alles geklärt'),'fahrzeuge')
   +c(0,'Infoseiten',String(inf),inf?'gehen mit ins Roadbook':'Vorlagen verfügbar','infos')+'</div></div>';}
 dashPlan=function(){var hf=document.body.classList.contains('helfer'),sh=hf?'':stepsHtml(),hero=dashHero();if(hf)return hero;
- var openReq=stepList().some(function(x){return !x.d&&!x.opt;}),side='<div class="dside'+(openReq?'':' dfirst')+'">'+hero+dashFacts()+'</div>';return sh+side;};
+ var openReq=stepList().some(function(x){return !x.d&&!x.opt;});return '<div class="dgrid'+(openReq?'':' dfirst')+'">'+sh+hero+'</div>'+dashFacts();};
 DASH.planung=dashPlan;try{DASHC={};}catch(e){}
 /* Planung als blätternde Kacheln: ein Schritt je Kachel, Start beim nächsten offenen Schritt */
 stepsHtml=function(){var L=stepList(),done=L.filter(function(x){return x.d;}).length,req=L.filter(function(x){return !x.opt;}),nreq=req.find(function(x){return !x.d;}),cur=L.indexOf(nreq||L.find(function(x){return !x.d;})||L[L.length-1]);
@@ -7729,13 +7742,15 @@ stepsHtml=function(){var L=stepList(),done=L.filter(function(x){return x.d;}).le
  return '<div class="dcard dcar" data-cur="'+cur+'"><div class="dsh"><b>Deine Planung</b><span>'+(nreq?done+' von '+L.length+' erledigt':'Planung fertig')+'</span></div><div class="dprog"><i style="width:'+(done/L.length*100).toFixed(1)+'%"></i></div>'
   +'<div class="stc" tabindex="0" role="group" aria-roledescription="Karussell" aria-label="Planungsschritte">'+L.map(card).join('')+'</div>'
   +'<div class="stnav"><button type="button" class="stb2" data-stg="-1" aria-label="Vorheriger Schritt">‹</button><div class="stdots">'+L.map(function(x,i){return '<button type="button" class="stdot2 '+(x.d?'d':(x.opt?'o':''))+'" data-stj="'+i+'" aria-label="Schritt '+(i+1)+': '+esc(x.t)+'"></button>';}).join('')+'</div><button type="button" class="stb2" data-stg="1" aria-label="Nächster Schritt">›</button></div></div>';};
-function stcGo(c,i,smooth){var k=c.querySelectorAll('.stk'),n=k.length;i=Math.max(0,Math.min(n-1,i));var el=k[i];if(!el)return;c.scrollTo({left:el.offsetLeft-c.offsetLeft-(c.clientWidth-el.clientWidth)/2,behavior:smooth?'smooth':'auto'});stcMark(c,i);}
+function stcGo(c,i,smooth){var k=c.querySelectorAll('.stk'),n=k.length;i=Math.max(0,Math.min(n-1,i));var el=k[i];if(!el)return;c.scrollTo({left:el.offsetLeft-c.offsetLeft,behavior:smooth?'smooth':'auto'});stcMark(c,i);}
 function stcIdx(c){var k=c.querySelectorAll('.stk'),mid=c.scrollLeft+c.clientWidth/2,b=0,bd=1e9;k.forEach(function(el,i){var d=Math.abs(el.offsetLeft-c.offsetLeft+el.clientWidth/2-mid);if(d<bd){bd=d;b=i;}});return b;}
 function stcMark(c,i){var w=c.closest('.dcar');if(!w)return;w.querySelectorAll('.stdot2').forEach(function(d,j){d.classList.toggle('on',j===i);d.setAttribute('aria-current',j===i?'step':'false');});w.querySelectorAll('.stk').forEach(function(k,j){k.classList.toggle('vis',j===i);});}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-stg],[data-stj]');if(!b)return;var w=b.closest('.dcar'),c=w&&w.querySelector('.stc');if(!c)return;e.preventDefault();stcGo(c,b.dataset.stj!=null?+b.dataset.stj:stcIdx(c)+(+b.dataset.stg),true);});
 document.addEventListener('keydown',function(e){var c=e.target.closest&&e.target.closest('.stc');if(!c||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;e.preventDefault();stcGo(c,stcIdx(c)+(e.key==='ArrowRight'?1:-1),true);});
 var stcT;document.addEventListener('scroll',function(e){var c=e.target;if(!c.classList||!c.classList.contains('stc'))return;clearTimeout(stcT);stcT=setTimeout(function(){stcMark(c,stcIdx(c));},80);},true);
-new MutationObserver(function(){document.querySelectorAll('.dcar .stc:not([data-init])').forEach(function(c){c.setAttribute('data-init','1');requestAnimationFrame(function(){stcGo(c,+c.closest('.dcar').dataset.cur||0,false);});});}).observe(document.body,{childList:true,subtree:true});
+function stcInit(){document.querySelectorAll('.dcar .stc').forEach(function(c){if(!c.clientWidth)return;if(c.dataset.init==='1')return;c.dataset.init='1';stcGo(c,+c.closest('.dcar').dataset.cur||0,false);});}
+new MutationObserver(function(){requestAnimationFrame(stcInit);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+window.addEventListener('resize',function(){document.querySelectorAll('.dcar .stc').forEach(function(c){var i=+(c.closest('.dcar').querySelector('.stdot2.on')||{dataset:{stj:0}}).dataset.stj||0;stcGo(c,i,false);});});
 try{DASHC={};}catch(e){}
 
 try{fotoFill($('abglist'));}catch(e){}
