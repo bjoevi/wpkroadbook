@@ -1047,13 +1047,15 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 /* Straffen */
 .tdsum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft,#eef3f0);border-radius:12px;padding:8px 12px;margin-bottom:10px}.tdsum span{display:flex;flex-direction:column}.tdsum small{color:var(--mute);font-size:12px}
 #hkhead:not(.tdopen)>.g,#hkhead:not(.tdopen)>p,#rkhead:not(.tdopen)>.g{display:none}#hkhead.tdopen>.tdsum,#rkhead.tdopen>.tdsum{display:none}
-.tile[data-open="kosten"]{display:none!important}.panel[data-pid="ladeplan"]>.vbtn{display:none!important}
+.panel[data-pid="ladeplan"]>.vbtn{display:none!important}
 details.rbinf{padding:0}details.rbinf>summary{cursor:pointer;font-weight:600;padding:10px 12px}details.rbinf>p{margin:0;padding:0 12px 10px}
 .rkleer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--soft,#eef3f0);border-radius:12px;padding:10px 12px}
 .lirest>summary{cursor:pointer;list-style:revert}
 details.mautsec>summary{cursor:pointer;display:flex;flex-direction:column;gap:2px}details.mautsec>summary small{font:500 13px/1.3 inherit;color:var(--mute)}details.mautsec:not([open]){padding-bottom:2px}
 details.fnd{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:8px 0}details.fnd>summary{cursor:pointer;padding:10px 0;display:flex;flex-direction:column}details.fnd>summary span{font-size:13px;color:var(--mute)}details.fnd[open]{padding-bottom:10px}
 .fpgw{margin:10px 0 0}.jawas{margin:4px 0 8px}.jawas summary{cursor:pointer;font-weight:600}.jawas li{margin:4px 0}
+.tile[data-open="kosten"]{display:none!important}
+.abend .acttiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -3589,7 +3591,7 @@ function drawAbr(){
  h+=drawBelege();
  h+='<div class="abend"><h3 class="abh" style="margin-top:0">Summe und Export</h3><div class="sum" id="ab-sum"></div>';
  h+='<datalist id="abrart">'+ABR_ART.map(function(a){return '<option value="'+esc(a)+'">';}).join('')+'</datalist><datalist id="abrkz">'+kz.map(function(k){return '<option value="'+esc(k)+'">';}).join('')+'</datalist>';
- h+='<div class="acttiles"><button type="button" class="acttile pri" id="ab-tobr">'+i2('pdf')+'<b>Als PDF</b><span>Im Abschlussbericht als Anlage, mit Vorschau</span></button><button type="button" class="acttile" id="ab-xlsx">'+i2('table')+'<b>Als Excel</b><span>Im Format der Vorlage</span></button></div><button type="button" class="wbtn'+(abConfirm?' danger':'')+'" id="ab-clear">'+i2('reset')+(abConfirm?'Wirklich alles leeren?':'Neue Abrechnung beginnen (alles leeren)')+'</button><p class="small mute" style="margin:6px 0 0">Am 01.01. passiert das automatisch, nachdem die Abrechnung im Jahresarchiv gesichert ist.</p><button type="button" class="linkbtn" data-open="kosten" style="margin-top:6px">Kostenübersicht für die Geschäftsführung ›</button><p id="ab-msg" class="small" aria-live="polite"></p></div>';
+ h+='<div class="acttiles"><button type="button" class="acttile pri" id="ab-tobr">'+i2('pdf')+'<b>Als PDF</b><span>Im Abschlussbericht als Anlage, mit Vorschau</span></button><button type="button" class="acttile" id="ab-xlsx">'+i2('table')+'<b>Als Excel</b><span>Im Format der Vorlage</span></button><button type="button" class="acttile" data-open="kosten">'+i2('chart')+'<b>Kostenübersicht</b><span>Für die Geschäftsführung</span></button></div><button type="button" class="wbtn'+(abConfirm?' danger':'')+'" id="ab-clear">'+i2('reset')+(abConfirm?'Wirklich alles leeren?':'Neue Abrechnung beginnen (alles leeren)')+'</button><p class="small mute" style="margin:6px 0 0">Am 01.01. passiert das automatisch, nachdem die Abrechnung im Jahresarchiv gesichert ist.</p><p id="ab-msg" class="small" aria-live="polite"></p></div>';
  host.innerHTML=h;cardLabels(host);abSum();var pd=$('ab-pers');if(pd)pd.addEventListener('toggle',function(){abGrpOpen=pd.open;});
 }
 function abSum(){var t=abTotals(),el=$('ab-sum'),tp=$('ab-top');if(tp)tp.innerHTML='<div><b>'+eurf(t.aus)+'</b><span>'+(t.aus<0?'Rückzahlung':'Auszahlung')+'</span></div><div><b>'+ab.rows.length+'</b><span>'+(ab.rows.length===1?'Position':'Positionen')+'</span></div><div><b>'+ab.belege.length+'</b><span>'+(ab.belege.length===1?'Beleg':'Belege')+'</span></div><button type="button" class="mini" id="ab-goexp">Zum Export</button>';if(el)el.innerHTML='<div><b>'+eurf(t.sum)+'</b><span>Summe in EUR</span></div><div><b>'+eurf(t.vor)+'</b><span>Vorschuss</span></div><div><b class="'+(t.aus<0?'neg':'')+'">'+eurf(t.aus)+'</b><span>'+(t.aus<0?'Rückzahlung an die WPK':'Auszahlungsbetrag')+'</span></div>';}
@@ -7670,6 +7672,8 @@ function tdDepAll(){try{tdDep('hkhead','hdate','htime','Abfahrt Hinfahrt');tdDep
 var _tdHk=hkFill;hkFill=function(){_tdHk.apply(this,arguments);tdDepAll();};
 var _tdRk=rkFill;rkFill=function(){_tdRk.apply(this,arguments);tdDepAll();};
 document.addEventListener('focusout',function(e){var h=e.target.closest&&e.target.closest('#hkhead,#rkhead');if(!h)return;setTimeout(function(){if(!h.contains(document.activeElement)){h.classList.remove('tdopen');tdDepAll();}},200);});
+/* Verweise auf andere Seiten innerhalb einer Seite (data-open) */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.panel [data-open]');if(!b||b.closest('.setc')||b.classList.contains('tile'))return;e.preventDefault();openPanel(b.dataset.open,true);});
 
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
