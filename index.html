@@ -1056,6 +1056,16 @@ details.fnd{border:1px solid var(--line);border-radius:12px;padding:0 12px;margi
 .fpgw{margin:10px 0 0}.jawas{margin:4px 0 8px}.jawas summary{cursor:pointer;font-weight:600}.jawas li{margin:4px 0}
 .tile[data-open="kosten"]{display:none!important}
 .abend .acttiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+/* Planung: Schritte links, Tour und Überblick rechts */
+.dash .dside{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:760px){.dash .dside{grid-column:auto;align-self:start}.dash .dsteps{align-self:start}}
+@media (max-width:759px){.dash .dside.dfirst{order:-1}}
+.dfacts .dsh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.dfacts .dsh span{font-size:13px;color:var(--accent);font-weight:600}
+.dfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dfx{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--soft,#f1f5f3);min-width:0}
+.dfx:hover{background:color-mix(in srgb,var(--accent) 10%,var(--soft,#f1f5f3))}.dfx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dfx span{font-size:12px;color:var(--mute)}.dfx b{font:800 20px/1.2 var(--f-head,inherit)}.dfx small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:759px){.dash .dfacts{display:none}}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -7674,6 +7684,24 @@ var _tdRk=rkFill;rkFill=function(){_tdRk.apply(this,arguments);tdDepAll();};
 document.addEventListener('focusout',function(e){var h=e.target.closest&&e.target.closest('#hkhead,#rkhead');if(!h)return;setTimeout(function(){if(!h.contains(document.activeElement)){h.classList.remove('tdopen');tdDepAll();}},200);});
 /* Verweise auf andere Seiten innerhalb einer Seite (data-open) */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.panel [data-open]');if(!b||b.closest('.setc')||b.classList.contains('tile'))return;e.preventDefault();openPanel(b.dataset.open,true);});
+/* Planung: Überblick neben der Schrittliste (breite Bildschirme) */
+function dashFacts(){var c=function(t,l,v,s,go){return '<button type="button" class="dfx" data-dgo="'+go+'"><span>'+esc(l)+'</span><b>'+esc(v)+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</button>';};
+ var h=0,r=0;try{h=sched().total||0;}catch(e){}try{if(typeof rueckOn==='function'&&rueckOn())r=withTrip(S.rueck,function(){return sched().total||0;});}catch(e){}
+ var fz=num(S.pkw)+num(S.lkw)+num(S.bus),pers=0;['pkw','lkw','bus'].forEach(function(t){(S.fz[t]||[]).forEach(function(o){if(o)pers+=(o.leiter?1:0)+splitNames(o.crew||'').length;});});
+ var U=[];try{U=uList();}catch(e){}var n8=U.reduce(function(a,u){return a+(u.von&&u.bis?Math.max(0,Math.round((new Date(u.bis)-new Date(u.von))/864e5)):0);},0);
+ var ml=[],mo=0,ma=0;try{ml=mautL();var C=mautCls();ml.forEach(function(k){var m=mautOf(k),st=C.map(function(x){return mautSt(m[x[0]])[2];});if(st.indexOf('o')>=0)mo++;if(st.indexOf('a')>=0)ma++;});}catch(e){}
+ var tage='';if(S.date){var d=Math.round((new Date(S.date+'T00:00')-new Date(new Date().toDateString()))/864e5);tage=d>1?'in '+d+' Tagen':d===1?'morgen':d===0?'heute':'';}
+ var inf=0;try{inf=(S.infos||[]).length;}catch(e){}
+ return '<div class="dcard dfacts"><div class="dsh"><b>Überblick</b>'+(tage?'<span>Abfahrt '+tage+'</span>':'')+'</div><div class="dfg">'
+  +c(0,'Strecke',h?kmf(h+r):'–',r?'Hin '+kmf(h)+' · Rück '+kmf(r):(h?'nur Hinfahrt':'noch nicht berechnet'),'strecke')
+  +c(0,'Fahrzeuge',String(fz),[num(S.pkw)?num(S.pkw)+' Pkw':'',num(S.lkw)?num(S.lkw)+' Lkw':'',num(S.bus)?num(S.bus)+' Bus':''].filter(Boolean).join(' · '),'fahrzeuge')
+  +c(0,'Personen',String(pers),pers?'in den Fahrzeugen eingeteilt':'noch niemand eingeteilt','fahrzeuge')
+  +c(0,'Übernachtungen',String(U.length),U.length?n8+(n8===1?' Nacht':' Nächte'):'noch keine','unterkunft')
+  +c(0,'Maut',ml.length?(ml.length-mo)+' von '+ml.length:'–',ma?ma+' mit Aufgabe für Fahrende':(mo?mo+' Länder noch offen':'alles geklärt'),'fahrzeuge')
+  +c(0,'Infoseiten',String(inf),inf?'gehen mit ins Roadbook':'Vorlagen verfügbar','infos')+'</div></div>';}
+dashPlan=function(){var hf=document.body.classList.contains('helfer'),sh=hf?'':stepsHtml(),hero=dashHero();if(hf)return hero;
+ var openReq=stepList().some(function(x){return !x.d&&!x.opt;}),side='<div class="dside'+(openReq?'':' dfirst')+'">'+hero+dashFacts()+'</div>';return sh+side;};
+DASH.planung=dashPlan;try{DASHC={};}catch(e){}
 
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
