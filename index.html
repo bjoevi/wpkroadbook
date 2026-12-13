@@ -1066,6 +1066,24 @@ details.fnd{border:1px solid var(--line);border-radius:12px;padding:0 12px;margi
 .dfx:hover{background:color-mix(in srgb,var(--accent) 10%,var(--soft,#f1f5f3))}.dfx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .dfx span{font-size:12px;color:var(--mute)}.dfx b{font:800 20px/1.2 var(--f-head,inherit)}.dfx small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:759px){.dash .dfacts{display:none}}
+/* Planung: blätternde Kacheln */
+.dcar{overflow:hidden}.dcar .dsh{display:flex;justify-content:space-between;align-items:baseline}.dcar .dsh span{font-size:13px;color:var(--mute)}
+.stc{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:auto;padding:14px 4px 6px;margin:0 -4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.stc::-webkit-scrollbar{display:none}
+.stc:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
+.stk{flex:0 0 86%;scroll-snap-align:center;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;min-height:220px;padding:16px;border-radius:16px;background:var(--soft,#f1f5f3);border:1px solid transparent;transition:transform .2s,opacity .2s;opacity:.55;transform:scale(.97)}
+.stk.vis{opacity:1;transform:none}.stk.now{background:var(--surface,#fff);border-color:var(--accent);box-shadow:0 6px 18px rgba(20,60,45,.12)}
+.stkh{display:flex;align-items:center;gap:10px}.stkn{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--surface,#fff);border:2px solid var(--line);color:var(--mute)}
+.stk.now .stkn{border-color:var(--accent);color:var(--accent)}.stk.done .stkn{background:var(--accent);border-color:var(--accent)}.stkn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.stkl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.stk.now .stkl{color:var(--accent)}.stk.done .stkl{color:var(--accent)}
+.stkt{font:800 19px/1.25 var(--f-head,inherit)}.stks{font-size:14px;color:var(--mute)}.stkp{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--ink2,inherit)}
+.stk .dbtn{margin-top:auto;align-self:flex-start}
+.stnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.stb2{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface,#fff);font-size:22px;line-height:1;cursor:pointer;color:inherit}
+.stdots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.stdot2{width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}.stdot2.d{background:color-mix(in srgb,var(--accent) 55%,transparent)}.stdot2.o{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}.stdot2.on{width:24px;border-radius:6px;background:var(--accent)}
+@media (min-width:760px){.stk{flex-basis:78%}}
+@media (min-width:760px){.dash .dcar{align-self:start}}
+.dcar .stk,.dcar .stk *{text-transform:none;letter-spacing:normal}.dcar .stkl{text-transform:uppercase;letter-spacing:.04em}
+.dcar .stkt{color:var(--ink,#16231d)}.dcar .stkp{color:var(--ink2,#3b4a44);font-weight:400}.dcar .stks{font-weight:400}
+.dcar .stk .dbtn{flex:0 0 auto;width:auto;min-height:0;height:auto;padding:10px 16px}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -7702,6 +7720,23 @@ function dashFacts(){var c=function(t,l,v,s,go){return '<button type="button" cl
 dashPlan=function(){var hf=document.body.classList.contains('helfer'),sh=hf?'':stepsHtml(),hero=dashHero();if(hf)return hero;
  var openReq=stepList().some(function(x){return !x.d&&!x.opt;}),side='<div class="dside'+(openReq?'':' dfirst')+'">'+hero+dashFacts()+'</div>';return sh+side;};
 DASH.planung=dashPlan;try{DASHC={};}catch(e){}
+/* Planung als blätternde Kacheln: ein Schritt je Kachel, Start beim nächsten offenen Schritt */
+stepsHtml=function(){var L=stepList(),done=L.filter(function(x){return x.d;}).length,req=L.filter(function(x){return !x.opt;}),nreq=req.find(function(x){return !x.d;}),cur=L.indexOf(nreq||L.find(function(x){return !x.d;})||L[L.length-1]);
+ var card=function(x,i){var st=x.d?'done':(x.opt?'opt':(i===cur?'now':'todo')),lab=x.d?'Erledigt':(x.opt?'Optional':(i===cur?'Als Nächstes':'Offen'));
+  return '<article class="stk '+st+'" data-i="'+i+'" aria-label="Schritt '+(i+1)+' von '+L.length+': '+esc(x.t)+'"><div class="stkh"><span class="stkn">'+(x.d?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':(i+1))+'</span><span class="stkl">'+lab+'</span></div>'
+   +'<b class="stkt">'+esc(x.t)+'</b>'+(x.s?'<span class="stks">'+esc(x.s)+'</span>':'')+(!x.d&&x.h?'<p class="stkp">'+esc(x.h)+'</p>':'')
+   +'<button type="button" class="dbtn'+(x.d?'':' pri')+'" data-dgo="'+x.p+'">'+esc(x.d?'Ansehen oder ändern':(x.btn||'Jetzt erledigen'))+' ›</button></article>';};
+ return '<div class="dcard dcar" data-cur="'+cur+'"><div class="dsh"><b>Deine Planung</b><span>'+(nreq?done+' von '+L.length+' erledigt':'Planung fertig')+'</span></div><div class="dprog"><i style="width:'+(done/L.length*100).toFixed(1)+'%"></i></div>'
+  +'<div class="stc" tabindex="0" role="group" aria-roledescription="Karussell" aria-label="Planungsschritte">'+L.map(card).join('')+'</div>'
+  +'<div class="stnav"><button type="button" class="stb2" data-stg="-1" aria-label="Vorheriger Schritt">‹</button><div class="stdots">'+L.map(function(x,i){return '<button type="button" class="stdot2 '+(x.d?'d':(x.opt?'o':''))+'" data-stj="'+i+'" aria-label="Schritt '+(i+1)+': '+esc(x.t)+'"></button>';}).join('')+'</div><button type="button" class="stb2" data-stg="1" aria-label="Nächster Schritt">›</button></div></div>';};
+function stcGo(c,i,smooth){var k=c.querySelectorAll('.stk'),n=k.length;i=Math.max(0,Math.min(n-1,i));var el=k[i];if(!el)return;c.scrollTo({left:el.offsetLeft-c.offsetLeft-(c.clientWidth-el.clientWidth)/2,behavior:smooth?'smooth':'auto'});stcMark(c,i);}
+function stcIdx(c){var k=c.querySelectorAll('.stk'),mid=c.scrollLeft+c.clientWidth/2,b=0,bd=1e9;k.forEach(function(el,i){var d=Math.abs(el.offsetLeft-c.offsetLeft+el.clientWidth/2-mid);if(d<bd){bd=d;b=i;}});return b;}
+function stcMark(c,i){var w=c.closest('.dcar');if(!w)return;w.querySelectorAll('.stdot2').forEach(function(d,j){d.classList.toggle('on',j===i);d.setAttribute('aria-current',j===i?'step':'false');});w.querySelectorAll('.stk').forEach(function(k,j){k.classList.toggle('vis',j===i);});}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-stg],[data-stj]');if(!b)return;var w=b.closest('.dcar'),c=w&&w.querySelector('.stc');if(!c)return;e.preventDefault();stcGo(c,b.dataset.stj!=null?+b.dataset.stj:stcIdx(c)+(+b.dataset.stg),true);});
+document.addEventListener('keydown',function(e){var c=e.target.closest&&e.target.closest('.stc');if(!c||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;e.preventDefault();stcGo(c,stcIdx(c)+(e.key==='ArrowRight'?1:-1),true);});
+var stcT;document.addEventListener('scroll',function(e){var c=e.target;if(!c.classList||!c.classList.contains('stc'))return;clearTimeout(stcT);stcT=setTimeout(function(){stcMark(c,stcIdx(c));},80);},true);
+new MutationObserver(function(){document.querySelectorAll('.dcar .stc:not([data-init])').forEach(function(c){c.setAttribute('data-init','1');requestAnimationFrame(function(){stcGo(c,+c.closest('.dcar').dataset.cur||0,false);});});}).observe(document.body,{childList:true,subtree:true});
+try{DASHC={};}catch(e){}
 
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
