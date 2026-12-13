@@ -1021,6 +1021,16 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{f
 .ufsig{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.ufsig>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.ufsig .ufpadw{width:100%}.ufsig span{font-weight:700}
 .ufft{position:sticky;bottom:0;background:var(--card,#fff);display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:8px}.ufft .primary{flex:1;max-width:320px}
 .mautsec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.mauth{font:700 17px/1.3 var(--f-head,inherit);margin:0 0 6px}
+
+/* Jahresarchiv */
+.jasec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.jaact{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.jawrap{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:12px}.jacmp{border-collapse:collapse;width:100%;font-size:13px;min-width:420px}
+.jacmp th,.jacmp td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.jacmp th[scope=row]{text-align:left;font-weight:500;color:var(--mute)}.jacmp thead th{font-weight:800;font-size:14px}.jacmp thead small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
+.jacmp tr.jak th[scope=row]{color:inherit;font-weight:700}.jacmp tr.jak td{font-weight:700}.jacmp tbody tr:last-child td,.jacmp tbody tr:last-child th{border-bottom:0}
+.jadet{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:8px 0}.jadet summary{padding:10px 0;font-weight:700;cursor:pointer}.jadet h4{margin:10px 0 4px;font-size:13px}
+.jat{width:100%;border-collapse:collapse;font-size:12.5px}.jat td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}.jat td:last-child{text-align:right;white-space:nowrap}
+.jakey{display:block;word-break:break-all;font-size:11.5px;background:var(--soft,#eef3f0);padding:8px;border-radius:8px;margin:6px 0;user-select:all}.jause{display:flex;gap:8px;margin-top:6px}.jause input{flex:1}
+.badge{font-size:11px;background:#fff3dc;color:#7a4f00;border-radius:6px;padding:1px 6px;font-weight:600}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -1617,7 +1627,8 @@ input.mfn{font-weight:600;border-color:var(--crit)}
 <p>Links zu WhatsApp, SMS, E-Mail und Telefon öffnen die jeweilige App auf deinem Gerät. Was du dort sendest, regelt der jeweilige Anbieter.</p></section>
 <section class="dss"><h3>4. Löschen</h3><ul>
 <li>„Roadbook leeren“ in den Einstellungen löscht alle Daten außer Infoseiten und Ansprechpartnern.</li>
-<li>Die Mitfahrerliste wird jedes Jahr am 1. Januar automatisch gelöscht. Unter „Mitfahrerliste“ kannst du sie jederzeit selbst löschen.</li>
+<li>Am 1. Januar löscht die App automatisch die Mitfahrerliste, Namen und Kennzeichen an den Fahrzeugen, die Zimmerbelegung, die Ansprechpartner und die Abrechnung samt Belegen. Unter „Mitfahrerliste“ kannst du sie jederzeit selbst löschen.</li>
+<li>Vorher legt die App Abrechnungspositionen, Päckchenzahlen, Etappen und Hotels im Jahresarchiv ab, ohne Namen, Kennzeichen oder Telefonnummern. Das Archiv liegt verschlüsselt in der Datenbank und ist nur mit deinem Archiv-Schlüssel lesbar. Einzelne Jahre löschst du unter „Einstellungen und Datensicherung“.</li>
 <li>„Teilen beenden“ löscht die gemeinsamen Daten auf dem Server.</li>
 <li>Wenn du die Website-Daten im Browser löschst, ist auch der lokale Stand weg.</li></ul></section>
 <section class="dss"><h3>5. Kontakt</h3><p>Die App wird für den Weihnachtspäckchenkonvoi der WPK gGmbH entwickelt. Fragen zum Datenschutz und Wünsche nach Auskunft, Berichtigung oder Löschung richtest du an Björn Schirmer: <span class="sel">bjoern.schirmer@wpk-ggmbh.de</span>.</p><p class="small mute">Stand: Dezember 2026</p></section>
@@ -7496,6 +7507,84 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-uf]'
 var _ufInf=drawInfos;drawInfos=function(){_ufInf.apply(this,arguments);var h=$('iedit');if(!h||h.querySelector('.ufinfo'))return;var d2=document.createElement('div');d2.className='ufinfo';
  d2.innerHTML='<span class="stdot">'+i2('doc')+'</span><span class="stt"><b>Verkehrsunfallbericht</b><span class="small mute">Europäisches Formular als Maske. Am schnellsten über den Knopf „Verkehrsunfall“ am jeweiligen Fahrzeug.</span></span><button type="button" class="mini" data-uf="frei">Formular öffnen</button>';h.insertBefore(d2,h.firstChild);};
 try{drawFz();drawInfos();}catch(e){}
+
+/* ===== Jahresarchiv: Abrechnung, Päckchen, Etappen und Hotels ohne Personendaten, verschlüsselt in der Datenbank (rb_archiv).
+   Zum Jahreswechsel: erst archivieren, dann Personen- und Fahrzeugdaten löschen und die Abrechnung leeren. ===== */
+var JAK='roadbook-archivkey',JAC='roadbook-jarch',JAY='roadbook-jahr';
+function jaKey(){var k=null;try{k=JSON.parse(localStorage.getItem(JAK)||'null');}catch(e){}if(!k||!/^[0-9a-f]{64}$/.test(k.t||'')||!/^[0-9a-f]{64}$/.test(k.k||'')){k={t:rbHex(rbRand(32)),k:rbHex(rbRand(32))};try{localStorage.setItem(JAK,JSON.stringify(k));}catch(e){}}return k;}
+function jaKeyStr(){var k=jaKey();return 'WPK-ARCHIV-'+k.t+'.'+k.k;}
+function jaCache(){try{return JSON.parse(localStorage.getItem(JAC)||'[]')||[];}catch(e){return [];}}
+function jaCacheSet(L){try{localStorage.setItem(JAC,JSON.stringify(L));}catch(e){}}
+async function jaAes(){return crypto.subtle.importKey('raw',rbUnhex(jaKey().k),'AES-GCM',false,['encrypt','decrypt']);}
+async function jaEnc(o){var iv=rbRand(12),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await jaAes(),new TextEncoder().encode(JSON.stringify(o)))),a=new Uint8Array(12+ct.length);a.set(iv,0);a.set(ct,12);return 'v1:'+rbB64(a);}
+async function jaDec(s){var b=atob(String(s).replace(/^v1:/,'')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},await jaAes(),u.slice(12));return JSON.parse(new TextDecoder().decode(pt));}
+async function jaId(y,reg,tour){var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(jaKey().t+'|'+y+'|'+reg+'|'+tour));return rbHex(new Uint8Array(d)).slice(0,32);}
+/* Momentaufnahme ohne Namen, Kennzeichen, Telefonnummern */
+function jaSnap(yForce){var y=yForce||+(String(S.date||'').slice(0,4))||new Date().getFullYear(),reg=regionOf()||'',tour=S.tour==='*'?'Alle Touren':(S.tour||'');
+ var rows=(ab.rows||[]).map(function(r){var e=abEur(r);return {d:r.datum||'',a:r.art||'Sonstiges',b:String(r.bez||'').slice(0,80),v:parseFloat(String(r.betrag).replace(',','.'))||0,c:curOf(r),e:e==null?null:Math.round(e*100)/100,t:r.tour||''};});
+ var byArt={},sum=0;rows.forEach(function(r){if(r.e!=null){byArt[r.a]=(byArt[r.a]||0)+r.e;sum+=r.e;}});
+ var pk={};try{var c=jvCur();pk={total:c.pk||0,cat:c.cat||{},km:c.km||0,fz:c.fz||0};}catch(e){}
+ var fz={pkw:num(S.pkw),lkw:num(S.lkw),bus:num(S.bus)};
+ var et=[];try{et=fpStages().filter(function(s){return s.trip!=='rueck'||num(s.km)>0;}).map(function(s){return {r:s.trip==='rueck'?1:0,n:s.n,von:s.from,nach:s.to,km:Math.round(num(s.km)),min:Math.round(num(s.min)),dep:s.dep?new Date(s.dep).toISOString():''};});}catch(e){}
+ var ho=(S.unterkuenfte||[]).filter(function(u){return uVis(u);}).map(function(u){var Z=u.zimmer||[],pers=0;Z.forEach(function(z){pers+=(z.p1?1:0)+(z.typ!=='EZ'&&z.p2?1:0);});var n=u.von&&u.bis?Math.max(0,Math.round((new Date(u.bis)-new Date(u.von))/864e5)):0;
+  var ort=String(u.addr||'').split(',').slice(-2).join(',').trim();return {name:u.name||'',art:u.art||'',ort:/^-?\d+(\.\d+)?\s*,\s*-?\d/.test(ort)?'':ort.slice(0,60),von:u.von||'',bis:u.bis||'',naechte:n,dz:Z.filter(function(z){return z.typ!=='EZ';}).length,ez:Z.filter(function(z){return z.typ==='EZ';}).length,pers:pers};});
+ var km={h:0,r:0};et.forEach(function(e){km[e.r?'r':'h']+=e.km;});
+ return {y:y,reg:reg,tour:tour,at:new Date().toISOString(),abr:{rows:rows,byArt:byArt,sum:Math.round(sum*100)/100,vor:parseFloat(String(ab.vorschuss||'').replace(',','.'))||0},pk:pk,fz:fz,et:et,km:km,ho:ho,
+  pers:(function(){var n=0;['pkw','lkw','bus'].forEach(function(t){(S.fz[t]||[]).forEach(function(o){if(o)n+=(o.leiter?1:0)+splitNames(o.crew||'').length;});});return n;})()};}
+function jaHasData(s){return s.abr.rows.length||s.pk.total||s.et.length||s.ho.length;}
+async function jaUpload(s){var id=await jaId(s.y,s.reg,s.tour),L=jaCache().filter(function(x){return x.id!==id;});s.id=id;L.push(s);jaCacheSet(L);
+ await rbRpc('rb_archiv_speichern',{p_token:jaKey().t,p_id:id,p_jahr:s.y,p_inhalt:await jaEnc(s)});s.sync=1;jaCacheSet(jaCache().map(function(x){return x.id===id?s:x;}));return id;}
+async function jaPull(){var R=await rbRpc('rb_archiv_laden',{p_token:jaKey().t}),out=[];for(var i=0;i<(R||[]).length;i++){try{var o=await jaDec(R[i].inhalt);o.id=R[i].id;o.sync=1;out.push(o);}catch(e){}}
+ var loc=jaCache().filter(function(x){return !x.sync&&!out.some(function(o){return o.id===x.id;});});for(var j=0;j<loc.length;j++){try{await jaUpload(loc[j]);out.push(loc[j]);}catch(e){out.push(loc[j]);}}
+ out.sort(function(a,b){return a.y-b.y||String(a.reg+a.tour).localeCompare(b.reg+b.tour);});jaCacheSet(out);return out;}
+/* Jahreswechsel */
+async function jaRollover(){var cy=new Date().getFullYear(),ly=0;try{ly=+localStorage.getItem(JAY)||0;}catch(e){}if(!ly){try{localStorage.setItem(JAY,String(cy));}catch(e){}return;}if(cy<=ly)return;
+ var s=jaSnap(+(String(S.date||'').slice(0,4))||ly);if(jaHasData(s)){try{await jaUpload(s);}catch(e){/* bleibt lokal gespeichert und wird später hochgeladen */}}
+ try{if(S.mf)mfWipe();}catch(e){}
+ ['pkw','lkw','bus'].forEach(function(t){(S.fz[t]||[]).forEach(function(o){if(o){o.leiter='';o.crew='';o.kz='';}});});S.ohneFz=[];
+ (S.unterkuenfte||[]).forEach(function(u){(u.zimmer||[]).forEach(function(z){z.p1='';z.p2='';});});
+ S.kontakte=[{rolle:'',name:'',tel:''}];S.beitrList=[];
+ var bl=(ab.belege||[]).map(function(b){return b.id;});ab.rows=[];ab.belege=[];ab.name='';ab.iban='';ab.vorschuss='';ab.fn=[];abSave();for(var i=0;i<bl.length;i++){try{await bDel(bl[i]);}catch(e){}}
+ try{localStorage.setItem(JAY,String(cy));}catch(e){}
+ touch('mitfahrer','fahrzeuge','unterkunft','konvoi','beitraege');try{initAll();}catch(e){}
+ toast((jaHasData(s)?'Das Jahr '+s.y+' ist im Jahresarchiv. ':'')+'Personen- und Fahrzeugdaten sowie die Abrechnung wurden für '+cy+' geleert.');}
+/* Ansicht in den Einstellungen */
+function jaFmt(v){return (Math.round(v)||0).toLocaleString('de-DE');}
+function jaRender(L){var host=$('jarch');if(!host)return;var cy=+(String(S.date||'').slice(0,4))||new Date().getFullYear();
+ var head='<p class="small" style="margin-top:-4px">Hält Abrechnung, Päckchen, Etappen und Hotels je Jahr fest, ohne Namen, Kennzeichen oder Telefonnummern. Verschlüsselt in der Datenbank, lesbar nur mit deinem Archiv-Schlüssel. Am 01.01. archiviert die App automatisch und leert dann Personen, Fahrzeugdaten und Abrechnung.</p>'
+  +'<div class="jaact"><button type="button" class="mini primary" data-ja="snap">'+cy+' jetzt archivieren</button><button type="button" class="mini" data-ja="pull">Aktualisieren</button><button type="button" class="mini" data-ja="key">Archiv-Schlüssel</button></div><div id="jamsg" class="small" role="status"></div>';
+ if(!L.length){host.innerHTML=head+'<p class="mute small">Noch keine Jahre im Archiv.</p>';return;}
+ var cols=L.map(function(s){return '<th scope="col">'+s.y+'<small>'+esc([s.reg,s.tour].filter(Boolean).join(' · '))+'</small></th>';}).join(''),arten={};L.forEach(function(s){Object.keys(s.abr.byArt||{}).forEach(function(a){arten[a]=1;});});
+ var row=function(lab,f,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><th scope="row">'+lab+'</th>'+L.map(function(s){var v=f(s);return '<td>'+(v==null||v===''?'–':v)+'</td>';}).join('')+'</tr>';};
+ var nights=function(s){return s.ho.reduce(function(a,h){return a+h.naechte;},0);};
+ var tb=row('Päckchen gesamt',function(s){return jaFmt(s.pk.total);},'jak')
+  +Object.keys(L.reduce(function(a,s){Object.keys(s.pk.cat||{}).forEach(function(k){a[k]=1;});return a;},{})).map(function(k){return row('· '+esc(k),function(s){return s.pk.cat&&s.pk.cat[k]?jaFmt(s.pk.cat[k]):'';});}).join('')
+  +row('Fahrzeuge (Pkw / Lkw / Bus)',function(s){return s.fz.pkw+' / '+s.fz.lkw+' / '+s.fz.bus;})+row('Mitfahrende',function(s){return s.pers||'';})
+  +row('Etappen Hin / Rück',function(s){return s.et.filter(function(e){return !e.r;}).length+' / '+s.et.filter(function(e){return e.r;}).length;},'jak')+row('Kilometer Hin',function(s){return jaFmt(s.km.h)+' km';})+row('Kilometer Rück',function(s){return s.km.r?jaFmt(s.km.r)+' km':'';})
+  +row('Fahrzeit Hin',function(s){var m=s.et.filter(function(e){return !e.r;}).reduce(function(a,e){return a+e.min;},0);return m?Math.floor(m/60)+' h '+(m%60)+' min':'';})
+  +row('Hotels / Nächte',function(s){return s.ho.length+' / '+nights(s);},'jak')+row('Zimmer (DZ / EZ)',function(s){var d=0,e=0;s.ho.forEach(function(h){d+=h.dz;e+=h.ez;});return d+' / '+e;})
+  +row('Abrechnung gesamt',function(s){return eurf(s.abr.sum);},'jak')+Object.keys(arten).sort().map(function(a){return row('· '+esc(a),function(s){return s.abr.byArt&&s.abr.byArt[a]?eurf(s.abr.byArt[a]):'';});}).join('')
+  +row('Kosten je Päckchen',function(s){return s.pk.total&&s.abr.sum?eurf(s.abr.sum/s.pk.total):'';})+row('Kosten je km (Hin + Rück)',function(s){var k=s.km.h+s.km.r;return k&&s.abr.sum?eurf(s.abr.sum/k):'';});
+ var det=L.map(function(s){return '<details class="jadet"><summary>'+s.y+' · '+esc([s.reg,s.tour].filter(Boolean).join(' · '))+(s.sync?'':' <span class="badge">noch nicht hochgeladen</span>')+'</summary>'
+  +(s.et.length?'<h4>Etappen</h4><table class="jat"><tbody>'+s.et.map(function(e){return '<tr><td>'+(e.r?'Rück':'Hin')+' '+e.n+'</td><td>'+esc(e.von)+' → '+esc(e.nach)+'</td><td>'+jaFmt(e.km)+' km</td><td>'+(e.min?Math.floor(e.min/60)+':'+String(e.min%60).padStart(2,'0')+' h':'')+'</td></tr>';}).join('')+'</tbody></table>':'')
+  +(s.ho.length?'<h4>Hotels</h4><table class="jat"><tbody>'+s.ho.map(function(h){return '<tr><td>'+esc(h.name||h.art||'Unterkunft')+'</td><td>'+esc(h.ort)+'</td><td>'+(h.von?dde(h.von):'')+(h.bis?' – '+dde(h.bis):'')+'</td><td>'+h.naechte+' N. · '+h.dz+' DZ · '+h.ez+' EZ</td></tr>';}).join('')+'</tbody></table>':'')
+  +(s.abr.rows.length?'<h4>Abrechnung</h4><table class="jat"><tbody>'+s.abr.rows.map(function(r){return '<tr><td>'+(r.d?dde(r.d):'')+'</td><td>'+esc(r.a)+'</td><td>'+esc(r.b)+'</td><td>'+(r.v||0).toLocaleString('de-DE',{minimumFractionDigits:2})+' '+esc(r.c)+'</td><td>'+eurf(r.e)+'</td></tr>';}).join('')+'</tbody></table>':'')
+  +'<div class="jaact"><button type="button" class="mini danger" data-ja="del" data-id="'+s.id+'">Aus dem Archiv löschen</button></div></details>';}).join('');
+ host.innerHTML=head+'<div class="jawrap"><table class="jacmp"><thead><tr><th></th>'+cols+'</tr></thead><tbody>'+tb+'</tbody></table></div>'+det;}
+async function jaDraw(pull){var L=jaCache();jaRender(L);if(!pull)return;try{L=await jaPull();jaRender(L);}catch(e){var m=$('jamsg');if(m)m.textContent='Datenbank gerade nicht erreichbar, angezeigt wird der Stand auf diesem Gerät.';}}
+(function(){var p=$('btnCopy');p=p&&p.closest('.panel');if(!p||$('jarch'))return;var d=document.createElement('div');d.className='jasec';d.innerHTML='<h3 class="mauth">Jahresarchiv und Vergleich</h3><div id="jarch"></div>';p.appendChild(d);
+ d.addEventListener('click',async function(e){var b=e.target.closest('[data-ja]');if(!b)return;var m=$('jamsg'),a=b.dataset.ja;
+  if(a==='snap'){var s=jaSnap();if(!jaHasData(s)){m.textContent='Es gibt noch nichts zu archivieren.';return;}b.disabled=true;var txt;try{await jaUpload(s);txt='Archiviert: '+s.y+(s.tour?' · '+s.tour:'')+'. Erneutes Archivieren im selben Jahr überschreibt diesen Stand.';}catch(err){txt='Auf diesem Gerät gespeichert. Hochladen in die Datenbank klappt gerade nicht, die App versucht es später erneut.';}jaRender(jaCache());var m3=$('jamsg');if(m3)m3.textContent=txt;return;}
+  if(a==='pull'){m.textContent='Wird geladen …';await jaDraw(true);var m2=$('jamsg');if(m2&&!m2.textContent)m2.textContent='Aktuell.';return;}
+  if(a==='key'){var k=jaKeyStr();m.innerHTML='Mit diesem Schlüssel öffnest du dein Archiv auf einem anderen Gerät. Gut aufbewahren und nicht weitergeben.<code class="jakey">'+esc(k)+'</code><span class="jaact"><button type="button" class="mini" data-ja="copy">Kopieren</button><button type="button" class="mini" data-ja="use">Anderen Schlüssel verwenden</button></span>';return;}
+  if(a==='copy'){try{await navigator.clipboard.writeText(jaKeyStr());toast('Archiv-Schlüssel kopiert.');}catch(err){toast('Bitte den Schlüssel markieren und kopieren.');}return;}
+  if(a==='use'){m.insertAdjacentHTML('beforeend','<div class="row jause"><input id="jakin" placeholder="WPK-ARCHIV-…" aria-label="Archiv-Schlüssel einfügen"><button type="button" class="mini primary" data-ja="set">Übernehmen</button></div>');$('jakin').focus();return;}
+  if(a==='set'){var v=String($('jakin').value||'').trim(),mm=/^WPK-ARCHIV-([0-9a-f]{64})\.([0-9a-f]{64})$/.exec(v);if(!mm){toast('Der Schlüssel ist unvollständig.');return;}try{localStorage.setItem(JAK,JSON.stringify({t:mm[1],k:mm[2]}));}catch(err){}jaCacheSet([]);await jaDraw(true);toast('Archiv verbunden.');return;}
+  if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich endgültig löschen?';setTimeout(function(){b.dataset.sure='';b.textContent='Aus dem Archiv löschen';},4000);return;}
+   try{await rbRpc('rb_archiv_loeschen',{p_token:jaKey().t,p_id:b.dataset.id});}catch(err){}jaCacheSet(jaCache().filter(function(x){return x.id!==b.dataset.id;}));jaRender(jaCache());toast('Aus dem Archiv gelöscht.');}});
+ jaDraw(false);})();
+var _jaOpen=openPanel;openPanel=function(pid){var r=_jaOpen.apply(this,arguments);if(pid==='einst')jaDraw(true);return r;};
+setTimeout(function(){jaRollover().catch(function(){});},2500);
 
 try{fotoFill($('abglist'));}catch(e){}
 /*XJSE*/
