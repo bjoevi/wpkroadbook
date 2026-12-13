@@ -1155,7 +1155,7 @@ body.pklkw .tile[data-open="abgaben"],body.pkload .tile[data-open="ladeliste"],b
 .pabs input{width:58px;text-align:center;padding:8px 4px;margin:0;font-size:16px;font-weight:700}
 .pabb{all:unset;box-sizing:border-box;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--soft);font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
 .pabb:focus-visible{outline:3px solid var(--accent)}
-.pabmeta{align-items:end}.pabgo button{width:100%}
+.pabmeta{align-items:end}
 .pabhist{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:4px;font-size:13px}
 .pabhr{display:flex;align-items:center;gap:8px}.pabhr span{flex:1;min-width:0;color:var(--mute)}.pabhr .bx{min-width:28px}
 .pabload{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.pabload summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
@@ -1164,6 +1164,24 @@ body.pklkw .tile[data-open="abgaben"],body.pkload .tile[data-open="ladeliste"],b
 @media (max-width:420px){.pabmeta{grid-template-columns:1fr}.pabs input{width:50px}.pabb{width:34px;height:34px}}
 .abgrp+.abmfb{margin-top:12px}
 .abtsel{grid-column:1/-1}.abtl{display:block;font-size:14px;color:var(--mute);margin-bottom:-4px}.abtl small{font-size:12px}
+
+/* Daumenreichweite: Abgabe-Leiste unten angeheftet, große Tippflächen */
+.pabbar{position:sticky;bottom:8px;z-index:5;display:flex;align-items:center;gap:10px;padding:10px;margin:4px -10px -10px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+.pabbar .pabmic{width:56px;height:56px}
+.pabsave{flex:1;min-height:56px;font-size:17px;font-weight:700;border-radius:14px}
+.pabb{width:48px;height:48px;font-size:22px}
+.pabs input{min-height:48px;width:64px}
+.pabmeta label{margin-top:0}
+.pabhr .bx{min-width:44px;min-height:44px}
+@media (max-width:420px){.pabb{width:44px;height:44px}.pabs input{width:54px}}
+@media (max-width:899px){.mini{min-height:40px}}
+/* Eine Farbe je Bereich */
+body[data-area="paeckchen"]{--accent:#a8323b;--soft:#f6e9e9}
+body[data-area="abrechnung"]{--accent:#2b5ea7;--soft:#e7eef8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body[data-area="paeckchen"]{--accent:#ff8f8a;--accent-ink:#2a0b0c;--soft:#2c1d1f}:root:not([data-theme="light"]) body[data-area="abrechnung"]{--accent:#8fb6f5;--accent-ink:#0a1830;--soft:#1b2433}}
+:root[data-theme="dark"] body[data-area="paeckchen"]{--accent:#ff8f8a;--accent-ink:#2a0b0c;--soft:#2c1d1f}
+:root[data-theme="dark"] body[data-area="abrechnung"]{--accent:#8fb6f5;--accent-ink:#0a1830;--soft:#1b2433}
+#palsvg{overflow:visible}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -7672,9 +7690,10 @@ function drawPalEditor(){
  var h='<div class="palx"><div class="pabh"><b>Stellplatz '+selP+(nr0?' · Palette '+esc(nr0):'')+(x?' · '+esc(lkwName(x)):'')+'</b><button type="button" class="mini" data-act="palclose" aria-label="Stellplatz schließen">Schließen</button></div>';
  if(st.tot){
   var sr=!!vSR();
-  h+='<div class="pab"><div class="pabtop"><button type="button" class="pabmic'+(PAB.on?' on':'')+'" data-pmic aria-label="'+(sr?'Abgabe sprechen':'Diktieren')+'">'+i2('mic')+'</button><div class="pabin"><label for="pabtxt">Abgabe sprechen oder tippen</label><input id="pabtxt" value="'+esc(PAB.txt)+'" placeholder="z. B. fünf Grundschule Jungen und drei Kita Mädchen" autocomplete="off"><p class="small pabst" id="pabst" aria-live="polite">'+(PAB.on?'Ich höre zu …':(sr?'Mikrofon antippen und sprechen.':'Tippe ins Feld und nutze das Mikrofon deiner Tastatur.'))+'</p></div></div>'
+  h+='<div class="pab"><div class="pabtop"><div class="pabin"><label for="pabtxt">Abgabe sprechen oder tippen</label><input id="pabtxt" value="'+esc(PAB.txt)+'" placeholder="z. B. fünf Grundschule Jungen und drei Kita Mädchen" autocomplete="off"><p class="small pabst" id="pabst" aria-live="polite">'+(PAB.on?'Ich höre zu …':(sr?'Unten aufs Mikrofon tippen und sprechen.':'Tippe ins Feld und nutze das Mikrofon deiner Tastatur.'))+'</p></div></div>'
    +'<div class="pabrows" id="pabrows">'+pabRowsHtml(st)+'</div>'
-   +'<div class="g2 pabmeta"><div><label for="pabort">Ort der Abgabe</label><input id="pabort" autocomplete="off" placeholder="z. B. Schule, Kindergarten, Ort" value="'+esc(pabOrt())+'"></div><div class="pabgo"><button type="button" class="primary" data-pabok'+(sumObj(PAB.pk)?'':' disabled')+'>'+pabSumTxt()+'</button></div></div></div>';
+   +'<div class="pabmeta"><label for="pabort">Ort der Abgabe</label><input id="pabort" autocomplete="off" placeholder="z. B. Schule, Kindergarten, Ort" value="'+esc(pabOrt())+'"></div>'
+   +'<div class="pabbar"><button type="button" class="pabmic'+(PAB.on?' on':'')+'" data-pmic aria-label="'+(sr?'Abgabe sprechen':'Diktieren')+'">'+i2('mic')+'</button><button type="button" class="primary pabsave" data-pabok'+(sumObj(PAB.pk)?'':' disabled')+'>'+pabSumTxt()+'</button></div></div>';
  }else h+='<p class="small pabempty">'+(edit?'Auf diesem Stellplatz ist noch nichts geladen. Trag unten ein, was hier steht.':'Auf diesem Stellplatz ist nichts geladen.')+'</p>';
  var ab=S.abgaben.filter(function(a){return a.lkw===selL&&num(a.platz)===selP;});
  if(ab.length)h+='<div class="pabhist"><b>Bisher abgegeben</b>'+ab.map(function(a){return '<div class="pabhr"><span>'+esc([dde(a.datum),a.ort].filter(Boolean).join(' · ')||'Abgabe')+'</span><b>'+sumObj(a.pk)+'</b><button type="button" class="bx" data-pabdel="'+a.id+'" aria-label="Abgabe löschen">'+(PAB.ask===a.id?'Löschen?':'×')+'</button></div>';}).join('')+'</div>';
@@ -7693,7 +7712,7 @@ function pabStart(){var SR=vSR(),t=$('pabtxt');if(!SR){if(t)t.focus();return;}pa
  var r=new SR();r.lang='de-DE';r.interimResults=true;r.continuous=false;PAB.rec=r;PAB.on=true;var m=document.querySelector('[data-pmic]');if(m)m.classList.add('on');var s=$('pabst');if(s)s.textContent='Ich höre zu …';
  r.onresult=function(ev){var x='';for(var i=0;i<ev.results.length;i++)x+=ev.results[i][0].transcript;PAB.txt=x;var t2=$('pabtxt');if(t2)t2.value=x;pabParse();};
  r.onerror=function(ev){var m2={'not-allowed':'Mikrofon nicht erlaubt. Bitte freigeben oder ins Feld tippen.','no-speech':'Nichts gehört. Tippe nochmal aufs Mikrofon.','network':'Spracherkennung braucht Internet. Du kannst auch ins Feld tippen.','audio-capture':'Kein Mikrofon gefunden.'}[ev.error];var s2=$('pabst');if(m2&&s2)s2.textContent=m2;};
- r.onend=function(){PAB.on=false;var m3=document.querySelector('[data-pmic]');if(m3)m3.classList.remove('on');var s3=$('pabst');if(s3&&/höre/.test(s3.textContent)){s3.textContent='';pabParse();if(!s3.textContent)s3.textContent='Mikrofon antippen und sprechen.';}};
+ r.onend=function(){PAB.on=false;var m3=document.querySelector('[data-pmic]');if(m3)m3.classList.remove('on');var s3=$('pabst');if(s3&&/höre/.test(s3.textContent)){s3.textContent='';pabParse();if(!s3.textContent)s3.textContent='Unten aufs Mikrofon tippen und sprechen.';}};
  try{r.start();}catch(e){PAB.on=false;}}
 function pabStop(){PAB.on=false;try{if(PAB.rec)PAB.rec.stop();}catch(e){}PAB.rec=null;}
 function pabSave(){var tot=sumObj(PAB.pk);if(!tot||!selP)return;var ort=(($('pabort')||{}).value||'').trim(),d=new Date().toISOString().slice(0,10),lk=selL,p=selP;PAB.ort=ort;
@@ -7745,10 +7764,11 @@ try{pkMode();}catch(e){}
 var NAVK='roadbook-ort',NAVR=true;setTimeout(function(){NAVR=false;},0);
 function navSave(v,pid){if(NAVR)return;try{localStorage.setItem(NAVK,JSON.stringify({v:v,pid:pid||'',y:0,t:Date.now()}));}catch(e){}}
 function navY(){try{var o=JSON.parse(localStorage.getItem(NAVK)||'null');if(o){o.y=SCR.scrollTop;o.t=Date.now();localStorage.setItem(NAVK,JSON.stringify(o));}}catch(e){}}
-(function(){var st=setTab;setTab=function(n){var r=st.apply(this,arguments);try{navSave(APP.tab,'');}catch(e){}return r;};
+function areaSet(a){try{document.body.dataset.area=a;}catch(e){}}
+(function(){var st=setTab;setTab=function(n){var r=st.apply(this,arguments);try{areaSet(APP.tab);navSave(APP.tab,'');}catch(e){}return r;};
  var op=openPanel;openPanel=function(pid){var r=op.apply(this,arguments);try{if(APP.pid===pid)navSave(APP.tab,pid);}catch(e){}return r;};
  var cp=closePanel;closePanel=function(){var r=cp.apply(this,arguments);try{if(!APP.pid)navSave(APP.tab,'');}catch(e){}return r;};
- var ss=showStart;showStart=function(){var r=ss.apply(this,arguments);navSave('start','');return r;};})();
+ var ss=showStart;showStart=function(){var r=ss.apply(this,arguments);areaSet('start');navSave('start','');return r;};})();
 (function(){var tm=null;try{SCR.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(navY,400);},{passive:true});}catch(e){}})();
 function rbRestore(){var o=null;try{o=JSON.parse(localStorage.getItem(NAVK)||'null');}catch(e){}
  if(!o||!o.v||o.v==='start'||Date.now()-o.t>4*3600*1000)return false;if(TABS.indexOf(o.v)<0)return false;
