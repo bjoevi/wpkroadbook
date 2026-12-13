@@ -1190,6 +1190,13 @@ body[data-area="abrechnung"]{--accent:#2b5ea7;--soft:#e7eef8}
 .waflow{display:grid;gap:4px;padding:12px;border-radius:10px;background:var(--soft)}.wan{font-size:20px}
 .wabtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.wabtns .wago{flex:1;min-height:48px;background:#1f9d55;border-color:#1f9d55;color:#fff}
 .waflow.done{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Leere Seiten: ein klarer nächster Schritt */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:28px 18px;margin:6px 0;border:1.5px dashed var(--line);border-radius:16px;background:var(--surface)}
+.emic{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--soft);color:var(--accent)}.emic .ico{width:26px;height:26px}
+.emt{font-size:17px}.emx{margin:0;max-width:44ch;color:var(--mute);font-size:14.5px;line-height:1.45}
+.emb{margin-top:6px;min-height:48px;padding:0 22px}
+.panel:has(.empty[data-hide="addunterkunft"]) #addunterkunft,.panel:has(.empty[data-hide="tkadd"]) #tkadd,.panel:has(.empty[data-hide="addinfotpl"]) #addinfotpl{display:none}
 /*XCSSE*/
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 12px}
 .iqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 12px}.iqr svg,.devqr svg{border-radius:8px;border:1px solid var(--line);max-width:100%;height:auto}
@@ -1892,6 +1899,8 @@ var I2={chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',doc:'M14 3H6v18h12V7zM14 3v4h4
  thumbup:'M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 16.8 20H7',thumbdown:'M7 13V4H4v9zM7 13l4 8a2 2 0 0 0 2-2v-4h5a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 16.8 4H7',
  pin:'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',star:'M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.3l1.1-6.2L3 9.7l6.2-.9z',
  phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3'};
+function emptyBox(ic,t,x,lab,act,hide){return '<div class="empty"'+(hide?' data-hide="'+hide+'"':'')+'><span class="emic">'+i2(ic)+'</span><b class="emt">'+t+'</b>'+(x?'<p class="emx">'+x+'</p>':'')+(lab?'<button type="button" class="primary emb" '+(act.charAt(0)==='#'?'data-eact="'+act+'"':'data-open="'+act+'"')+'>'+lab+'</button>':'')+'</div>';}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-eact]');if(!b)return;var t=document.querySelector(b.dataset.eact);if(!t)return;if(t.tagName==='INPUT'){t.scrollIntoView({block:'center',behavior:'smooth'});t.focus();}else t.click();});
 function i2(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+I2[n]+'"/></svg>';}
 var KEY='roadbook-v2',MKEY='roadbook-maps-v1',PKEY='roadbook-prefs';
 var VAL='https://valhalla1.openstreetmap.de/route',OSRM='https://router.project-osrm.org/route/v1/driving/',NOM='https://nominatim.openstreetmap.org/search';
@@ -2674,7 +2683,7 @@ function drawBeitr(keep){var host=$('beitrlist');if(!host)return;var bs=$('beitr
  if(keep&&host.contains(document.activeElement))return drawBeitrSum();
  var L=bListP(),sh=L.filter(function(e){return bFilter==='alle'||(bFilter==='offen'?!e.paid:e.paid);});
  document.querySelectorAll('.bflt [data-bfl]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.bfl===bFilter));});
- if(!L.length){host.innerHTML='<p class="mute">'+(regionOf()?'Für '+esc(regionOf()+(S.tour&&S.tour!=='*'?' – '+S.tour:''))+' ist noch niemand eingetragen. Personen unten hinzufügen.':'Erst unter „Konvoi“ eine Region (und Tour) wählen, dann die Personen eintragen.')+'</p>';drawBeitrSum();return;}
+ if(!L.length){host.innerHTML=regionOf()?emptyBox('users','Noch niemand eingetragen','Trag die Mitfahrer von '+esc(regionOf()+(S.tour&&S.tour!=='*'?' – '+S.tour:''))+' ein und hake ab, wer bezahlt hat.','Erste Person eintragen','#beitrNeu'):emptyBox('map','Erst die Tour wählen','Danach trägst du hier die Mitfahrer und ihre Beiträge ein.','Tour wählen','konvoi');drawBeitrSum();return;}
  host.innerHTML=sh.map(function(e){var id='b-'+e.id;
   return '<div class="pcard'+(e.paid?' bpaid':'')+'" data-bid="'+e.id+'"><div class="stl">'+bHead(e)+'</div><div class="stbody"><div class="g">'
   +'<div><label for="'+id+'-n">Name</label><input id="'+id+'-n" data-bf="n" value="'+esc(e.n)+'"></div>'
@@ -2792,7 +2801,7 @@ function infoMeta(x){var l=String(x.text||'').split(/\n/).filter(function(z){ret
 function drawInfos(){
  $('iedit').innerHTML=S.infos.length?S.infos.map(function(x,i){return '<div class="infob" data-info="'+x.id+'"><div class="stl"><span class="stdot idot">'+i2('doc')+'</span><span class="stt"><span class="stk">Infoseite '+(i+1)+'</span><b class="stn" data-iname>'+esc(x.titel||'Ohne Titel')+'</b><span class="stm" data-imeta>'+esc(infoMeta(x))+'</span></span></div>'
   +'<div class="stbody"><label for="it-'+x.id+'">Titel</label><input id="it-'+x.id+'" data-f="titel" value="'+esc(x.titel)+'"><label for="ix-'+x.id+'" style="margin-top:10px">Text</label><textarea id="ix-'+x.id+'" data-f="text">'+esc(x.text)+'</textarea><p class="small">Zeilen mit „- “ am Anfang werden im PDF zu Aufzählungspunkten.</p>'
-  +'<div class="stact"><span class="sp"></span><button type="button" class="mini danger" data-act="idel">'+i2('trash')+'Löschen</button></div></div></div>';}).join(''):'<p class="mute">Noch keine Infoseiten. Mit „Vorlagen einfügen“ bekommst du Packliste, Grenzhinweise und mehr.</p>';
+  +'<div class="stact"><span class="sp"></span><button type="button" class="mini danger" data-act="idel">'+i2('trash')+'Löschen</button></div></div></div>';}).join(''):emptyBox('doc','Noch keine Infoseiten','Packliste, Grenzhinweise und mehr gibt es als fertige Vorlagen.','Vorlagen einfügen','#addinfotpl','addinfotpl');
 }
 $('iedit').addEventListener('input',function(e){var t=e.target,w=t.closest('[data-info]');if(!w||!t.dataset.f)return;var x=S.infos.find(function(i){return i.id===w.dataset.info;});if(x){x[t.dataset.f]=t.value;touch('konvoi');var n=w.querySelector('[data-iname]'),m=w.querySelector('[data-imeta]');if(n)n.textContent=x.titel||'Ohne Titel';if(m)m.textContent=infoMeta(x);}});
 $('iedit').addEventListener('click',function(e){var b=e.target.closest('[data-act="idel"]');if(!b)return;var w=b.closest('[data-info]');S.infos=S.infos.filter(function(i){return i.id!==w.dataset.info;});touch('konvoi');drawInfos();});
@@ -3256,7 +3265,7 @@ function drawAbg(){
   +'<h4 class="gh">Abgegebene Päckchen</h4><div class="scroll">'+grid('data-p',a.id,a.pk||{})+'</div><div class="awarn">'+abgWarn(a)+'</div>'+(a.von?'<span class="small">erfasst von '+esc(C.members[String(a.von).toLowerCase()]||a.von)+'</span>':'')
   +fotoStrip(a)+'<div class="stact"><span class="sp"></span><button type="button" class="mini danger" data-act="delabg">'+i2('trash')+'Löschen</button></div></div></div>';
  });
- $('abglist').innerHTML=h||'<p class="mute">Noch keine Abgabe erfasst. Abgaben erfasst du im Ladeplan direkt am Stellplatz.</p>';try{fotoFill($('abglist'));}catch(e){}
+ $('abglist').innerHTML=h||emptyBox('gift','Noch keine Abgabe','Abgaben erfasst du im Ladeplan direkt am Stellplatz, auch per Sprache.','Ladeplan öffnen','ladeplan');try{fotoFill($('abglist'));}catch(e){}
  var names=[];if(T().ziel.name)names.push(T().ziel.name);S.teams.forEach(function(t){if(t.ziel&&t.ziel.name&&names.indexOf(t.ziel.name)<0)names.push(t.ziel.name);});S.abgaben.forEach(function(a){if(a.ort&&names.indexOf(a.ort)<0)names.push(a.ort);});
  $('ortliste').innerHTML=names.map(function(n){return '<option value="'+esc(n)+'">';}).join('');
 }
@@ -3285,7 +3294,7 @@ function loadedByCat(){return sumObj(S.bestand)?S.bestand:palAll();}
 function palEditable(){return !C.on||C.role==='planer';}
 function drawLadeplan(){
  var host=$('ladeplan');if(!host)return;var L=lkwList();
- if(!L.length){host.innerHTML='<p class="mute">Unter „Planung“ die Anzahl der Lkw eintragen. Dann erscheint hier der Ladeplan je Auflieger.</p>';return;}
+ if(!L.length){host.innerHTML=emptyBox('truck','Noch kein Lkw geplant','Trag in der Planung ein, wie viele Lkw mitfahren. Dann erscheint hier ihr Ladeplan.','Lkw eintragen','konvoi');return;}
  if(!L.some(function(x){return lkwKey(x)===selL;}))selL=lkwKey(L[0]);
  host.innerHTML='<div class="lkwsel" role="group" aria-label="Lkw wählen">'+L.map(function(x){var k=lkwKey(x);return '<button type="button" data-lkw="'+k+'" aria-pressed="'+(k===selL)+'">'+FZSVG.lkw+'<span>'+esc(lkwName(x))+'</span></button>';}).join('')+'</div>'
   +'<div class="sum" id="palsum"></div><div class="ladeplan" id="palsvg"></div>';
@@ -3369,7 +3378,7 @@ function tkHeadSet(el,r){var hd=tkHead(r),q=function(a){return el.querySelector(
  var d=q('.stdot');d.className='stdot tk-'+(r.was||'D');d.innerHTML=i2(TKI[r.was]||'fuel');}
 function drawTank(){
  var host=$('tank');if(!host)return;var V=fzRows();
- if(!V.length){host.innerHTML='<p class="mute">Unter „Planung“ die Anzahl der Fahrzeuge eintragen. Dann erscheint hier für jedes Fahrzeug ein Tankprotokoll.</p>';return;}
+ if(!V.length){host.innerHTML=emptyBox('fuel','Noch keine Fahrzeuge','Trag in der Planung die Fahrzeuge ein. Dann bekommt jedes ein Tankprotokoll.','Fahrzeuge eintragen','konvoi');return;}
  tkMigrate();var hs=tkScopeHtml();if(tkAll){host.innerHTML=hs+tkAllHtml();return;}
  if(!V.some(function(x){return tkKeyOf(x)===tkSel;}))tkSel=tkKeyOf(V[0]);
  var v=V.find(function(x){return tkKeyOf(x)===tkSel;}),t=tankOf(tkSel)||{kmA:'',kmE:'',rows:[]},tm=v.o.team?teamById(v.o.team):null;
@@ -3387,7 +3396,7 @@ function drawTank(){
    +'<div><label for="'+b+'menge">Menge</label><input type="number" min="0" step="any" inputmode="decimal" id="'+b+'menge" data-rf="menge" value="'+esc(r.menge||'')+'"></div><div><label for="'+b+'betrag">Betrag</label><input type="number" min="0" step="0.01" inputmode="decimal" id="'+b+'betrag" data-rf="betrag" value="'+esc(r.betrag||'')+'"></div>'
    +'<div><label for="'+b+'waeh">Währung</label><select id="'+b+'waeh" data-rf="waeh">'+opts(TKWAEH,r.waeh||'EUR')+'</select></div></div>'
    +'<label style="margin-top:10px">Bezahlt mit</label><div class="chipsel" role="group" aria-label="Bezahlt mit">'+TKPAY.map(function(o){return '<button type="button" data-tpay="'+o[0]+'" aria-pressed="'+(r.bez===o[0])+'">'+esc(o[1])+'</button>';}).join('')+'</div>'
-   +'<div class="stact"><span class="sp"></span><button type="button" class="mini danger" data-tkdel="'+r.id+'">'+i2('trash')+'Löschen</button></div></div></div>';}).join('')+'</div>':'<p class="mute">Noch kein Tankeintrag für dieses Fahrzeug.</p>');
+   +'<div class="stact"><span class="sp"></span><button type="button" class="mini danger" data-tkdel="'+r.id+'">'+i2('trash')+'Löschen</button></div></div></div>';}).join('')+'</div>':emptyBox('fuel','Noch nicht getankt','Jede Tankfüllung mit Liter, Betrag und km-Stand eintragen.','Ersten Tankeintrag','#tkadd','tkadd'));
  h+='<button type="button" class="stadd" id="tkadd"><span class="stins">+</span>Tankeintrag hinzufügen</button>';
  host.innerHTML=h;
 }
@@ -3466,7 +3475,7 @@ function drawUnterkunft(){
 +'<p class="zsum" data-zsum>'+uSumHtml(u)+'</p>'
    +'<div class="zadds"><button type="button" class="zaddt" data-zadd="DZ">'+BEDI+'<span>+ Doppelzimmer</span></button><button type="button" class="zaddt" data-zadd="EZ">'+BED1+'<span>+ Einzelzimmer</span></button></div>'
    +'<div class="stact"><button type="button" class="mini" data-uact="up" aria-label="Unterkunft nach oben">↑</button><button type="button" class="mini" data-uact="down" aria-label="Unterkunft nach unten">↓</button><span class="sp"></span><button type="button" class="mini danger" data-uact="del">Unterkunft löschen</button></div></div></div>';
-  return h;}).join(''):'<p class="mute">'+(regionOf()?'Für '+esc(regionOf()+(S.tour&&S.tour!=='*'?' – '+S.tour:''))+' ist noch keine Unterkunft eingetragen.':'Noch keine Unterkunft eingetragen.')+'</p>')+(hid?'<p class="small">'+hid+(hid===1?' weitere Unterkunft gehört zu einer anderen Region oder Tour und wird':' weitere Unterkünfte gehören zu anderen Regionen oder Touren und werden')+' beim Wechsel dorthin angezeigt.</p>':'');
+  return h;}).join(''):emptyBox('pin','Noch keine Unterkunft','Hotels mit Nächten und Zimmern. Die App schlägt sie passend zu den Zielen vor.','Unterkunft hinzufügen','#addunterkunft','addunterkunft'))+(hid?'<p class="small">'+hid+(hid===1?' weitere Unterkunft gehört zu einer anderen Region oder Tour und wird':' weitere Unterkünfte gehören zu anderen Regionen oder Touren und werden')+' beim Wechsel dorthin angezeigt.</p>':'');
  cardLabels(host);ensureMapsSoon();
 }
 function uOf(t){var w=t.closest('[data-u]');return w?uById(w.dataset.u):null;}
@@ -3704,7 +3713,7 @@ function drawAbr(){
    +'<div><label for="'+b+'kurs">Umrechnung (je 1 €)</label><input type="number" step="any" min="0" inputmode="decimal" id="'+b+'kurs" data-rf="kurs" value="'+esc(r.kurs!=null?r.kurs:'')+'" placeholder="z. B. 5,09"></div></div>'
    +'<div><label for="'+b+'info">Info / Begründung / Zusatz</label><textarea id="'+b+'info" data-rf="info" rows="2" placeholder="z. B. für welches Team, Anlass, Besonderheiten">'+esc(r.info||'')+'</textarea></div>'
    +'<div class="stact"><button type="button" class="mini" data-bfor="'+r.id+'">'+i2('clip')+'Beleg anhängen</button><span class="sp"></span><button type="button" class="mini danger" data-adel="'+r.id+'">'+i2('trash')+'Löschen</button></div></div>';}).join('')
-  :'<p class="mute">Noch keine Position. Mit „Position hinzufügen“ trägst du die erste Ausgabe ein.</p>';
+  :emptyBox('receipt','Noch keine Ausgabe','Trag Hotel, Diesel, Maut und Co. ein und häng den Beleg an.','','');
  h+='<button type="button" class="stadd" id="ab-add"'+(ab.rows.length>=abMax()?' disabled':'')+'><span class="stins">+</span>Position hinzufügen</button>'+(ab.rows.length>=abMax()?'<p class="small">Die Vorlage hat Platz für '+ABR_MAX+' Positionen. Für weitere eine zweite Abrechnung anlegen.</p>':'');
  h+='<details class="hint"><summary>Hinweis zur Umrechnung</summary><p class="small">Umrechnung = Betrag in der Fremdwährung je 1 Euro (z. B. RON 5,09). Bei Euro ist es 1, beim bulgarischen Lew der feste Kurs 1,95583. Einnahmen werden als negativer Betrag eingetragen. Die Mitfahrerbeiträge kommen automatisch aus der Planung (siehe oben).</p></details>';
  h+=abSplitHtml();
@@ -6007,7 +6016,7 @@ function fmDraw(){var host=$('fmbody');if(!host)return;
  var all=[];try{all=fmAll();}catch(e){}
  var stops=all.filter(function(r){return isStop(r.s);});
  var seg=rueckOn()?'<div class="seg fmseg" role="group" aria-label="Fahrt"><button type="button" data-fmtrip="hin" aria-pressed="'+(FM.trip==='hin')+'">Hinfahrt</button><button type="button" data-fmtrip="rueck" aria-pressed="'+(FM.trip==='rueck')+'">Rückfahrt</button></div>':'';
- if(stops.length<2||!stops.some(function(r){return r.s.o.name;})){host.innerHTML=seg+'<p class="mute">Noch keine Strecke geplant. Lege unter „Strecke und Stopps“ Start, Stopps und Ziel fest, dann zeigt der Fahrermodus hier den nächsten Halt.</p>';return;}
+ if(stops.length<2||!stops.some(function(r){return r.s.o.name;})){host.innerHTML=seg+emptyBox('road','Noch keine Strecke','Leg Start, Stopps und Ziel fest. Dann zeigt der Fahrermodus hier den nächsten Halt.','Strecke planen','strecke');return;}
  var auto=fmAuto(stops),j=FM.idx==null?auto:Math.max(0,Math.min(stops.length-1,FM.idx)),r=stops[j],s=r.s,now=Date.now();
  var prevI=j>0?stops[j-1].i:-1,hints=all.filter(function(x){return x.i>prevI&&x.i<r.i&&!isStop(x.s);});
  var kind=s.k==='start'?'Start':s.k==='ziel'?'Ziel':(VT[vt(s)]||'Halt');
@@ -6248,7 +6257,7 @@ function kuData(){var rows=(typeof ab!=='undefined'&&ab&&ab.rows)?ab.rows:[],g={
  return {tot:tot,cats:cats,miss:miss,n:n,km:SD.km,pk:pk,fz:fz,pers:pers,tage:SD.tage,lit:lit,beitr:B.sum,beitrN:B.paid,tour:abMulti()?abScopeTxt():(tourLabel()||S.name||'Konvoi'),split:kuSplit(),von:S.date,bis:(S.rueck&&S.rueck.date)||''};}
 function kuEur(v){return (Math.round(v*100)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
 function kuDraw(){var host=$('kubody');if(!host)return;var d=kuData();
- if(!d.n){host.innerHTML='<p class="mute">Noch keine Ausgaben erfasst. Sobald unter „Ausgaben“ Positionen mit Betrag stehen, entsteht hier die Übersicht für die Geschäftsführung.</p>';return;}
+ if(!d.n){host.innerHTML=emptyBox('chart','Noch keine Ausgaben','Sobald Ausgaben mit Betrag eingetragen sind, entsteht hier die Übersicht für die Geschäftsführung.','Ausgabe eintragen','auslagen');return;}
  var per=function(div,unit){return div?kuEur(d.tot/div)+' '+unit:'–';};
  var k=[[kuEur(d.tot),'Ausgaben gesamt'],[per(d.km,'je km'),d.km?brN(d.km)+' km Strecke':'Strecke fehlt'],[per(d.pk,'je Päckchen'),d.pk?brN(d.pk)+' Päckchen':'Päckchen fehlen'],[per(d.fz,'je Fahrzeug'),d.fz?d.fz+' Fahrzeuge':'Fahrzeuge fehlen'],[per(d.pers,'je Person'),d.pers?d.pers+' Personen':'Personen fehlen']];
  var mx=d.cats.length?d.cats[0].v:1;
