@@ -7635,7 +7635,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 /* ===== Abgabe direkt am Stellplatz (mit Spracheingabe) ===== */
 var PAB={pk:{},txt:'',ort:null,rec:null,on:false,ask:null};
 function pabReset(){PAB.pk={};PAB.txt='';PAB.ask=null;pabStop();}
-function pabOrt(){if(PAB.ort!=null)return PAB.ort;var last=S.abgaben[S.abgaben.length-1];return (last&&last.ort)||T().ziel.name||'';}
+function pabOrt(){return PAB.ort||'';}
 function pabKeys(st){var o=[];SX.forEach(function(v){AG.forEach(function(a){var k=v[0]+a[0];if(num(st.ld[k])>0)o.push(k);});});return o;}
 function pabRowsHtml(st){var ks=pabKeys(st);
  return ks.map(function(k){var av=num(st.ld[k])-num(st.u[k]),n=num(PAB.pk[k]),bad=n>Math.max(0,av);
@@ -7652,7 +7652,7 @@ function drawPalEditor(){
   var sr=!!vSR();
   h+='<div class="pab"><div class="pabtop"><button type="button" class="pabmic'+(PAB.on?' on':'')+'" data-pmic aria-label="'+(sr?'Abgabe sprechen':'Diktieren')+'">'+i2('mic')+'</button><div class="pabin"><label for="pabtxt">Abgabe sprechen oder tippen</label><input id="pabtxt" value="'+esc(PAB.txt)+'" placeholder="z. B. fünf Grundschule Jungen und drei Kita Mädchen" autocomplete="off"><p class="small pabst" id="pabst" aria-live="polite">'+(PAB.on?'Ich höre zu …':(sr?'Mikrofon antippen und sprechen.':'Tippe ins Feld und nutze das Mikrofon deiner Tastatur.'))+'</p></div></div>'
    +'<div class="pabrows" id="pabrows">'+pabRowsHtml(st)+'</div>'
-   +'<div class="g2 pabmeta"><div><label for="pabort">Ort der Abgabe</label><input id="pabort" list="ortliste" value="'+esc(pabOrt())+'"></div><div class="pabgo"><button type="button" class="primary" data-pabok'+(sumObj(PAB.pk)?'':' disabled')+'>'+pabSumTxt()+'</button></div></div></div>';
+   +'<div class="g2 pabmeta"><div><label for="pabort">Ort der Abgabe</label><input id="pabort" autocomplete="off" placeholder="z. B. Schule, Kindergarten, Ort" value="'+esc(pabOrt())+'"></div><div class="pabgo"><button type="button" class="primary" data-pabok'+(sumObj(PAB.pk)?'':' disabled')+'>'+pabSumTxt()+'</button></div></div></div>';
  }else h+='<p class="small pabempty">'+(edit?'Auf diesem Stellplatz ist noch nichts geladen. Trag unten ein, was hier steht.':'Auf diesem Stellplatz ist nichts geladen.')+'</p>';
  var ab=S.abgaben.filter(function(a){return a.lkw===selL&&num(a.platz)===selP;});
  if(ab.length)h+='<div class="pabhist"><b>Bisher abgegeben</b>'+ab.map(function(a){return '<div class="pabhr"><span>'+esc([dde(a.datum),a.ort].filter(Boolean).join(' · ')||'Abgabe')+'</span><b>'+sumObj(a.pk)+'</b><button type="button" class="bx" data-pabdel="'+a.id+'" aria-label="Abgabe löschen">'+(PAB.ask===a.id?'Löschen?':'×')+'</button></div>';}).join('')+'</div>';
