@@ -640,8 +640,8 @@ button.danger{color:var(--crit);border-color:var(--crit)}
 /* Einstellungen */
 .dsx{max-width:72ch}.dslead{font-size:15.5px;font-weight:500;background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 12px}
 .dss{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin:0 0 10px}.dss h3{margin:0 0 6px;font-size:15px}.dss p{margin:0 0 8px}.dss ul{margin:0 0 8px;padding-left:20px}.dss li{margin:0 0 5px}
-.dst{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px}.dst th{text-align:left;font-weight:600;vertical-align:top;padding:6px 10px 6px 0;width:38%;border-bottom:1px solid var(--line)}.dst td{padding:6px 0;border-bottom:1px solid var(--line)}
-@media (max-width:520px){.dst th,.dst td{display:block;width:auto;border:0;padding:2px 0}.dst tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}}
+.dstab{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px}.dstab th{text-align:left;font-weight:600;vertical-align:top;padding:6px 10px 6px 0;width:38%;border-bottom:1px solid var(--line)}.dstab td{padding:6px 0;border-bottom:1px solid var(--line)}
+@media (max-width:520px){.dstab th,.dstab td{display:block;width:auto;border:0;padding:2px 0}.dstab tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}}
 .sel{user-select:all;font-weight:600}
 .abcard{display:flex;gap:12px;align-items:center;background:#1d5c45;color:#fff;border-radius:14px;padding:14px;margin:0 0 12px}.abcard b{display:block;font:700 17px/1.2 var(--f-head)}.abcard span{font-size:13px;opacity:.85}.abico .ico{width:34px;height:34px}
 .abct{display:flex;flex-direction:column;gap:8px}.abct .btnl{display:flex;align-items:center;gap:10px;justify-content:flex-start;overflow-wrap:anywhere}.abct .ico{flex:none}
@@ -1612,7 +1612,7 @@ input.mfn{font-weight:600;border-color:var(--crit)}
 <li>Die Mitfahrerliste wird nie übertragen und bleibt auf jedem Gerät lokal.</li>
 <li>Wer den Link kennt, kann die gemeinsamen Daten lesen und ändern. Gib ihn deshalb nur gezielt weiter. Den Gerätelink nur für eigene Geräte nutzen.</li></ul></section>
 <section class="dss"><h3>3. Dienste, die die App aufruft</h3><p>Beim Laden der App und bei einzelnen Funktionen ruft dein Browser Daten von anderen Anbietern ab. Dabei wird, wie bei jedem Webseitenaufruf, deine IP-Adresse übermittelt.</p>
-<table class="dst"><tbody>
+<table class="dstab"><tbody>
 <tr><th>Bereitstellung der App</th><td>GitHub Pages (GitHub Inc.)</td></tr>
 <tr><th>Programmbibliotheken</th><td>cdnjs (Cloudflare), jsDelivr, unpkg. Sie werden erst geladen, wenn eine Funktion sie braucht, oder beim Vorbereiten für unterwegs.</td></tr>
 <tr><th>Schriftarten</th><td>Liegen mit der App auf GitHub Pages, kein Abruf bei Google.</td></tr>
@@ -1621,7 +1621,9 @@ input.mfn{font-weight:600;border-color:var(--crit)}
 <tr><th>Ortssuche</th><td>Photon (komoot), Nominatim (OpenStreetMap). Übermittelt wird der Suchbegriff.</td></tr>
 <tr><th>Routenberechnung</th><td>Valhalla (openstreetmap.de), OSRM (project-osrm.org). Übermittelt werden die Koordinaten von Start, Stopps und Ziel.</td></tr>
 <tr><th>Rastplätze in der Nähe</th><td>Overpass API (overpass-api.de). Übermittelt wird der Kartenausschnitt.</td></tr>
-<tr><th>Texterkennung und PDF</th><td>Programmdateien von jsDelivr. Deine Fotos und PDFs bleiben auf dem Gerät.</td></tr>
+<tr><th>Texterkennung und PDF</th><td>Programmdateien und Sprachdaten von jsDelivr. Deine Fotos und PDFs bleiben auf dem Gerät.</td></tr>
+<tr><th>Übersetzung von Belegen</th><td>Der Übersetzer von Chrome arbeitet auf dem Gerät. Sonst übersetzt die App nur Stichwörter selbst. Es wird nichts übertragen.</td></tr>
+<tr><th>Geteilter Roadbook-Link und Jahresarchiv</th><td>Supabase (EU). Der Inhalt wird vorher auf deinem Gerät verschlüsselt, der Server kann ihn nicht lesen.</td></tr>
 <tr><th>Abgleich und Einladen</th><td>Supabase (EU), siehe Punkt 2</td></tr></tbody></table>
 <p>Navigationsknöpfe im Fahrermodus und im Roadbook öffnen Waze, Google Maps, Apple Karten oder OpenStreetMap mit den Koordinaten des Halts. Erst dann erhält der jeweilige Anbieter diese Daten. Links in den Länderinfos führen zu den Seiten der Behörden und Mautbetreiber.</p>
 <p>Links zu WhatsApp, SMS, E-Mail und Telefon öffnen die jeweilige App auf deinem Gerät. Was du dort sendest, regelt der jeweilige Anbieter.</p></section>
