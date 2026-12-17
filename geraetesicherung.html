@@ -1,0 +1,181 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none';form-action 'none';connect-src 'none'"><title>WPK | Gerätesicherung</title>
+<style>body{background:#edf3f7;color:#173650;font:16px/1.5 system-ui;margin:auto;max-width:740px;padding:20px}section{border-radius:16px;padding:18px;background:white;margin:20px 0}h1,h2{line-height:1.15}h2{font-size:21px;margin-top:0}button,input,a{box-sizing:border-box;font:inherit;width:100%;padding:11px;border:1px solid #bbcbd6;border-radius:10px;margin:6px 0 12px}button,a{background:#173650;color:white;cursor:pointer;font-weight:600}a{display:block;text-align:center;background:#b5253f}button:disabled{opacity:.6}p{margin:8px 0}strong{color:#98233a}output{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%;font-size:14px;border-collapse:collapse}td,th{border-bottom:1px solid #cbd9e2;padding:8px 2px;text-align:left}td:last-child{font-weight:bold}[hidden]{display:none}</style>
+<h1>WPK-Gerätesicherung</h1><p>Die Prüfung läuft auf diesem Gerät. Sie überträgt keine Daten und ändert keinen Eintrag.</p>
+<section id="create" hidden><h2>Aktuellen Browserstand sichern</h2><p>Schließe alle Eingaben ab. Während der Sicherung sollte niemand Änderungen vornehmen. Bei einem Gerätewechsel die bisherige Verbindung behalten.</p><p id="inventory"></p>
+<form id="make"><label>Neues Sicherungspasswort (mindestens 12 Zeichen)<input id="pw" autocomplete="new-password" type="password" minlength="12" required></label><label>Passwort wiederholen<input id="pw2" autocomplete="new-password" type="password" required></label><button>Verschlüsseln und prüfen</button></form><output id="made" role="status"></output><a id="download" hidden>Geprüfte Sicherung speichern</a></section>
+<p id="info"></p>
+<section><h2>Gerät A prüfen</h2><form id="a"><label>WPK-Sicherung des ersten Geräts<input required type="file" accept=".wpk"></label><label>Passwort<input type="password" autocomplete="off" required></label><button>Datei prüfen</button></form><output role="status" id="one"></output></section>
+<section><h2>Gerät B vergleichen</h2><form id="b"><label>WPK-Sicherung des zweiten Geräts<input required type="file" accept=".wpk"></label><label>Passwort<input type="password" autocomplete="off" required></label><button>Datei prüfen</button></form><output role="status" id="two"></output></section>
+<section hidden id="diff"><h2>Vergleich der gespeicherten Inhalte</h2><div id="result"></div><p>Unterschiede können auch durch die Reihenfolge oder gerätespezifische Angaben entstehen. Änderungen niemals ungeprüft zusammenführen.</p></section>
+<p><strong>Vor dem Gerätewechsel</strong> die gespeicherte Datei erneut öffnen. Passwort getrennt aufbewahren. Die Wiederherstellung ist nur im selben Kalenderjahr in einer privaten, unverbundenen Version möglich. Einladungslinks und Geräteschlüssel separat schützen. Die Übersicht ersetzt keine Prüfung des Serverstands.</p>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),C={},clone=structuredClone;
+let S,ab,M,base,session,ref,dirty;
+const mobileScope=()=>session,deviceSignature=()=>base;
+const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+function readState(){
+ const raw=localStorage.getItem('roadbook-mappe'),st=raw?JSON.parse(raw):null;
+ if(st&&(!st.owner||!st.sid))throw Error('Auf diesem Gerät ist kein Leitungszugang hinterlegt. Bitte die Leitung einbeziehen.');
+ const suffix=st?'-'+st.sid:'';
+ return [raw,localStorage.getItem('roadbook-v2'),localStorage.getItem('roadbook-abrechnung'),localStorage.getItem('roadbook-maps-v1'+suffix),st?localStorage.getItem('roadbook-cache'+suffix):null];
+}
+function loadState(){
+ ref=readState();session=ref[0];base=JSON.stringify(ref);
+ S=JSON.parse(ref[1]);ab=JSON.parse(ref[2])||{};M=JSON.parse(ref[3])||{};
+ dirty=JSON.parse(ref[4])?.dirty||{};
+ if(!S?.start||!S.ziel||!Array.isArray(S.abgaben))throw Error('Keine gültige lokale Planung in diesem Browser gefunden.');
+ for(const [key,value] of Object.entries(dirty)){
+  let actual;
+  if(key.startsWith('tank:'))actual=S.tank?.[key.slice(5)]??null;
+  else if(key.startsWith('abgabe:'))actual=S.abgaben.find(a=>a.id===key.slice(7))??null;
+  else if(value&&typeof value==='object')actual=Object.fromEntries(Object.keys(value).map(k=>[k,S[k]]));
+  if(JSON.stringify(actual)!==JSON.stringify(value))throw Error('Lokaler Stand und vorgemerkte Änderungen weichen voneinander ab. Keine Wiederherstellung starten. Beide Stände getrennt prüfen.');
+ }
+ ab.rows??=[];ab.fn??=[];ab.belege??=[];
+ if(!Array.isArray(ab.belege)||!Array.isArray(ab.rows))throw Error('Abrechnung nicht lesbar.');
+}
+function unchanged(){if(JSON.stringify(readState())!==base)throw Error('Der Gerätestand hat sich geändert. Seite neu öffnen und erneut sichern.')}
+async function localAttachment(bill,id){
+ const name=bill?'roadbook-belege':'roadbook-fotos',store=bill?'files':'f';
+ return new Promise((resolve,reject)=>{
+ const q=indexedDB.open(name);
+ q.onupgradeneeded=()=>q.transaction.abort();
+ q.onerror=q.onblocked=()=>reject(Error('Lokaler Dateispeicher nicht verfügbar.'));
+ q.onsuccess=()=>{const db=q.result;try{const tx=db.transaction(store,'readonly'),rq=tx.objectStore(store).get(id);tx.oncomplete=()=>resolve(rq.result);tx.onabort=()=>reject(Error('Datei nicht lesbar.'));}catch(e){reject(e)}finally{db.close()}};
+ });
+}
+async function verifyDevice(){
+ unchanged();
+ for(const x of vaultList(S,ab)){
+  const file=await localAttachment(x.bill,x.meta.id);
+  if(!await deviceBytesOK(x.meta,file))throw Error((x.bill?'Beleg':'Foto')+' fehlt oder ist unvollständig. Originalgerät behalten und fehlende Datei prüfen.');
+  x.meta.sha256=await digest(file.data);
+ }
+ return {signature:base,missing:0};
+}
+function summary(p,b){
+ return [p.unterkuenfte?.length||0,p.beitrList?.length||0,p.abgaben.length,b.rows.length,b.belege.length,vaultList(p,b).length-b.belege.length].map((n,i)=>['Unterkünfte','Beiträge','Abgaben','Auslagenpositionen','Belege','Fotos'][i]+' '+n).join(' · ');
+}
+if(location.protocol==='https:'&&location.hostname==='bjoevi.github.io'&&location.pathname==='/wpkroadbook/geraetesicherung.html'||location.hostname==='127.0.0.1'&&location.pathname==='/wpkroadbook/geraetesicherung.html'){
+ try{loadState();$('inventory').textContent=summary(S,ab);$('create').hidden=false}catch(e){$('info').textContent=e.message}
+}else $('info').textContent='Prüfmodus. Diese Datei kann vorhandene .wpk-Dateien prüfen. Auf die Browserdaten des bisherigen Roadbooks hat sie hier keinen Zugriff.';
+$('make').onsubmit=async e=>{
+ e.preventDefault();const button=e.target.querySelector('button'),msg=$('made'),a=$('download');
+ if(a.href)URL.revokeObjectURL(a.href);a.hidden=true;button.disabled=true;
+ try{
+ const pass=$('pw').value;if(pass!==$('pw2').value)throw Error('Die Passwörter stimmen nicht überein.');
+ msg.textContent='Prüfe den lokalen Stand …';const progress=t=>msg.textContent=t;
+ const file=await vaultCreate(pass,progress);const checked=await vaultRead(file,pass,progress);unchanged();
+ a.href=URL.createObjectURL(file);a.download='WPK-'+new Date().toISOString().replace(/[:.]/g,'-')+'.wpk';a.hidden=false;
+ msg.textContent=summary(checked.data.plan,checked.data.bill)+'\nVorgemerkte Planungsbereiche '+Object.keys(dirty).length+'. Die lokale Abrechnung ist enthalten. Die alte App speichert ihren Übertragungsstatus nicht dauerhaft.';
+ }catch(err){msg.textContent=err.message}finally{button.disabled=false;e.target.reset()}
+};
+const states={};
+async function inspect(snapshot){
+ const {plan:p,bill:b,maps,migration}=snapshot.data,files=snapshot.files;
+ const {abgaben,unterkuenfte,beitrList,tank,...rest}=p;
+ const groups={'Planung und Team':rest,'Unterkünfte':unterkuenfte,'Beiträge':beitrList,'Abgaben':abgaben,'Tankprotokoll':tank,'Abrechnung':b,'Karten':maps,'Anhänge':[],'Offene Planungsänderungen':migration?.dirty};
+ for(let f of files)groups['Anhänge'].push(await digest(await f.read()));
+ const hashes={};for(const [k,v] of Object.entries(groups))hashes[k]=await digest(vaultEncoder.encode(JSON.stringify(v??null)));
+ return {hashes,pending:migration?Object.keys(migration.dirty).length:null};
+}
+function compare(){
+ const a=states.a,b=states.b;$('diff').hidden=!(a&&b);if(!a||!b)return;
+ const table=document.createElement('table');
+ for(const k of Object.keys(a.hashes)){const r=table.insertRow();r.insertCell().textContent=k;const t=r.insertCell();t.textContent=k==='Offene Planungsänderungen'&&(a.pending===null||b.pending===null)?'Unbekannt':a.hashes[k]===b.hashes[k]?'Gleich':'Abweichung';if(t.textContent!=='Gleich')t.style.color='#98233a'}
+ $('result').replaceChildren(table);
+}
+for(const [id,out] of [['a','one'],['b','two']]){
+ const form=$(id),msg=$(out);form.oninput=()=>{delete states[id];msg.textContent='';compare()};
+ form.onsubmit=async e=>{
+ e.preventDefault();delete states[id];compare();const inputs=[...form.elements];inputs.forEach(x=>x.disabled=true);
+ try{
+ msg.textContent='Prüfe Datei …';const snap=await vaultRead(inputs[0].files[0],inputs[1].value,t=>msg.textContent=t);
+ const {data:d}=snap;states[id]=await inspect(snap);
+ msg.textContent='Datei geprüft. Erstellt am '+new Date(d.date).toLocaleString('de-DE')+'\n'+summary(d.plan,d.bill)+'\nVorgemerkte Planungsbereiche '+(states[id].pending??'unbekannt');
+ compare();
+ }catch(err){msg.textContent=err.message}finally{inputs[1].value='';inputs.forEach(x=>x.disabled=false)}
+ };
+}
+/* Portable encrypted snapshots. Each attachment is authenticated separately.
+   Frame position and a random salt bind all files to this specific snapshot. */
+const vaultMagic='WPKB01',vaultEncoder=new TextEncoder();
+function vaultYear(){return new Date().getFullYear()}
+function vaultAccess(){if(C.konvoi&&C.role==='helfer')throw Error('Nur für die Planung verfügbar.')}
+function vaultPrivate(){
+ vaultAccess();
+ if(C.konvoi||readStore()?.code)throw Error('Wiederherstellung nur im privaten, nicht verbundenen Roadbook möglich. Die gemeinsame Mappe bleibt unverändert.');
+}
+async function vaultKey(password,salt){
+ const base=await crypto.subtle.importKey('raw',vaultEncoder.encode(password),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,hash:'SHA-256',iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+function vaultJson(s){
+ return JSON.parse(s,(k,v)=>{if(['__proto__','constructor','prototype'].includes(k))throw Error('Ungültiger Schlüssel');return v});
+}
+function vaultList(plan,bill){
+ return [...bill.belege.map(meta=>({bill:true,meta})),...plan.abgaben.flatMap(a=>(a.fotos||[]).map(meta=>({bill:false,meta})))];
+}
+async function vaultCreate(password,progress=()=>{}){
+ vaultAccess();
+ if(password.length<12)throw Error('Bitte mindestens 12 Zeichen verwenden.');
+ const scope=mobileScope(),verified=await verifyDevice();
+ if(verified.missing||verified.signature!==deviceSignature())throw Error('Anhänge fehlen. Bitte zuerst online abgleichen.');
+ const salt=crypto.getRandomValues(new Uint8Array(16)),key=await vaultKey(password,salt);
+ if(scope!==mobileScope())throw Error('Mappe gewechselt.');
+ const plan=clone(S),bill=clone(ab);delete bill.share;delete bill._pending;
+ const manifest={year:vaultYear(),date:new Date().toISOString(),plan,bill,maps:clone(M||{}),migration:{dirty:clone(dirty)}};
+ const files=vaultList(plan,bill),parts=[vaultEncoder.encode(vaultMagic),salt];
+ let index=0;
+ async function seal(data){
+  const iv=crypto.getRandomValues(new Uint8Array(12)),additionalData=vaultEncoder.encode(vaultMagic+'-'+index++);
+  const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData},key,data);
+  const size=new DataView(new ArrayBuffer(4));size.setUint32(0,encrypted.byteLength);
+  parts.push(size.buffer,iv,encrypted);
+ }
+ await seal(vaultEncoder.encode(JSON.stringify(manifest)));
+ for(const {bill:isBill,meta} of files){
+  if(scope!==mobileScope())throw Error('Mappe gewechselt.');
+  const o=await localAttachment(isBill,meta.id);
+  if(!await deviceBytesOK(meta,o))throw Error('Datei fehlt oder wurde geändert. Erneut sichern.');
+  progress('Sichere Anhang '+index+' von '+files.length);await seal(o.data);
+ }
+ if(scope!==mobileScope()||verified.signature!==deviceSignature())throw Error('Mappe oder Anlagen geändert. Bitte erneut sichern.');
+ return new Blob(parts,{type:'application/octet-stream'});
+}
+async function vaultRead(blob,password,progress=()=>{}){
+ vaultAccess();
+ const head=new Uint8Array(await blob.slice(0,22).arrayBuffer());
+ if(head.length!==22||new TextDecoder().decode(head.slice(0,6))!==vaultMagic)throw Error('Keine passende WPK-Sicherung.');
+ const key=await vaultKey(password,head.slice(6));let cursor=22;
+ async function frame(index){
+  if(cursor+16>blob.size)throw Error('Sicherung unvollständig.');
+  const header=await blob.slice(cursor,cursor+16).arrayBuffer(),n=new DataView(header).getUint32(0);
+  const iv=new Uint8Array(header,4),additionalData=vaultEncoder.encode(vaultMagic+'-'+index);
+  cursor+=16;
+  if(n<16||cursor+n>blob.size||n>128*1024*1024)throw Error('Ungültige Blockgröße.');
+  const payload=blob.slice(cursor,cursor+n);cursor+=n;
+  const read=async()=>{try{return await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData},key,await payload.arrayBuffer())}catch{throw Error('Falsches Passwort oder beschädigte Sicherung.')}};
+  return read;
+ }
+ const data=vaultJson(new TextDecoder().decode(await (await frame(0))()));
+ if(data.year!==vaultYear()||data.plan?.mf?.year&&+data.plan.mf.year<vaultYear())throw Error('Sicherung aus einem anderen Jahr. Die Jahreslöschung bleibt wirksam.');
+ if(!Array.isArray(data.plan?.abgaben)||!Array.isArray(data.bill?.rows)||!Array.isArray(data.bill?.belege)||!Array.isArray(data.bill.fn)||!data.plan.start||!data.plan.ziel||!data.maps)throw Error('Ungültige Sicherungsstruktur.');
+ const files=vaultList(data.plan,data.bill);
+ for(let i=0;i<files.length;i++){
+  progress('Prüfe Anhang '+(i+1)+' von '+files.length);
+  const f=files[i];f.read=await frame(i+1);
+  if(!await deviceBytesOK(f.meta,{data:await f.read()}))throw Error('Datei beschädigt.');
+ }
+ if(cursor!==blob.size)throw Error('Unerwartete Daten am Dateiende.');
+ return {data,files};
+}
+
+async function deviceBytesOK(meta,o){
+ if(!o?.data?.byteLength||meta.size&&+meta.size!==o.data.byteLength)return false;
+ if(!meta.sha256)return true;
+ const dig=await crypto.subtle.digest('SHA-256',o.data);
+ return Array.from(new Uint8Array(dig),b=>b.toString(16).padStart(2,'0')).join('')===meta.sha256;
+}
+</script></html>
