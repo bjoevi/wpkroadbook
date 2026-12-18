@@ -1,0 +1,107 @@
+.opbox{color:#193d33;text-align:left;font-size:15px;line-height:1.45;overflow-wrap:anywhere;min-width:0} #opHome{max-width:980px;margin:12px auto 24px;width:100%;padding:0 6px} #opBar,.opentry{margin:8px 0 16px} #v-planung.inpanel #opBar{display:none} .ophero{background:linear-gradient(115deg,#113e32,#21694f);color:#fff;border-radius:20px;padding:20px} .ophero h2{color:#fff;margin:3px 0 10px;font-size:clamp(23px,5vw,32px)} .ophero small{font-weight:700;color:#c3e6cf;letter-spacing:.04em} .opbox button,.opbox input,.opbox select{font:inherit;border:1px solid #c0d4cb;background:#fff;color:#155640;padding:10px 13px;border-radius:12px;min-height:44px;max-width:100%;height:auto;white-space:normal;line-height:1.35;box-sizing:border-box} .opbox button{font-weight:650;cursor:pointer;margin:3px 4px 3px 0;width:auto} .opbox button:hover{background:#e5f3ed;color:#153529} .opbox button:focus-visible,#syncstate:focus-visible{outline:3px solid #d88e37;outline-offset:2px} .opbox button.opstatus{background:#ffffff18;color:white;border-color:#ffffff60;text-align:left} .opbox button.opgreen{background:#156147;color:white;border-color:#156147} .oprow{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px} .opgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:12px 0} .opgrid .opcard{display:flex;flex-direction:column;text-align:left;gap:5px;margin:0;padding:16px;box-shadow:0 3px 10px #0e392409;min-width:0} .opcard strong{font-size:19px;color:#153529;line-height:1.2} .opcard span,.opnote,.opcard small{font-size:13px;color:#506960} #opDialog{width:min(560px,96vw);max-height:88dvh;margin:auto;padding:0;border:0;border-radius:20px;background:#f6faf8;overscroll-behavior:contain} #opDialog::backdrop{background:#0d251f91} .ophead,.opline{display:flex;align-items:center;justify-content:space-between;gap:10px} .opline{padding:8px 0;border-bottom:1px solid #dae7df}.opline strong{text-align:right} .ophead{position:sticky;top:0;background:#fff;border-bottom:1px solid #dae7df;padding:12px 16px;z-index:2} .ophead h2{font-size:20px;margin:0}.opcontent{padding:16px 16px max(22px,env(safe-area-inset-bottom))} .opbox .opitem,.opbox form{background:white;border:1px solid #dae7df;padding:14px;border-radius:14px;margin:12px 0} .opbox label{display:block;font-weight:600;margin:8px 0} .opbox input,.opbox select{display:block;width:100%;font-size:16px;margin:4px 0 12px} .opbox .opcheck{display:flex;align-items:center;gap:10px;min-height:44px} .opbox input[type=checkbox]{width:22px;height:22px;min-height:22px;margin:0;accent-color:#156147} .opbox progress{width:100%;accent-color:#156147}#opError{color:#a12122;font-weight:650} #syncstate{cursor:pointer} @media(max-width:620px){  .opgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.opgrid .opcard{padding:12px 10px}.opcard strong{font-size:17px}  .oprow button{flex:1 1 124px;margin:2px 0}  .panel input:not([type=checkbox],[type=radio],[type=hidden],[type=file]),.panel select,.panel textarea{font-size:16px;min-height:44px}  .panel button.mini,.panel .chkx,.panel .chki label{min-height:44px;min-width:44px}  .panel .scroll{overflow-x:auto;overscroll-behavior-x:contain}  .panel :is(input,textarea,select){scroll-margin-block:96px}  #opDialog{width:100vw;max-width:100vw;margin:auto auto 0;border-radius:18px 18px 0 0} }
+@media(max-width:390px){#tabbar button{min-width:0;padding-inline:0;font-size:clamp(10px,2.85vw,11px)}}#v-cockpit{max-width:900px;margin-inline:auto}
+#v-cockpit.inpanel #opHome{display:none}
+#v-planung:not(.inpanel) #dash-planung{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 4px}
+#dash-planung .dhero{padding:12px 14px;border-radius:16px}
+#dash-planung .dhero:after{pointer-events:none}
+#dash-planung .dtitle{font-size:clamp(17px,3vw,21px);line-height:1.2;margin:0 0 3px}
+#dash-planung .planDate{color:white;font-size:13px;opacity:.93}
+#dash-planung .dact{margin-top:8px;gap:6px;max-width:510px}
+#dash-planung .dbtn{padding:8px 4px;min-height:44px;font-size:13px;gap:4px}
+#dash-planung .dbtn .ico{width:16px;height:16px}
+.planSteps,.planGroup{min-width:0;margin:0;border:0;padding:0}
+.planSteps{border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.planSteps summary,.planGroup summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer;list-style:none;color:var(--ink)}
+.planSteps summary{padding:8px 14px;font-size:14px}
+.planSteps summary b{margin-left:auto;white-space:nowrap;color:var(--accent)}
+.planSteps summary small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.planSteps summary::-webkit-details-marker,.planGroup summary::-webkit-details-marker{display:none}
+.planSteps summary:after,.planGroup summary:after{content:'';border:solid var(--accent);border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);margin:0 4px 3px 6px}
+.planGroup summary:after{margin-left:auto}
+.planSteps[open] summary:after,.planGroup[open] summary:after{transform:rotate(225deg);margin-bottom:-3px}
+.planSteps .dcar{padding:0 12px 10px;box-shadow:none}
+.planSteps .dsh{display:none}
+.planToll{border:1px solid #e8c48a;border-radius:12px;color:#764408;background:#fff3dc;font-size:13px;font-weight:650;min-height:44px;padding:8px 12px;text-align:left}
+#v-planung:not(.inpanel)>.planGroups{display:block;margin:0;padding:0}
+.planGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#v-planung .planGrid .tile{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;gap:3px 6px;align-content:center;align-items:center;min-height:78px;border-radius:14px;padding:10px 8px;min-width:0}
+#v-planung .planGrid .tile .ico{grid-row:1/3;width:22px;height:22px;padding:0;background:none;color:var(--c,var(--accent))}
+#v-planung .planGrid .tile b{font-size:14px;line-height:1.2}
+#v-planung .planGrid .tile span{font-size:12px;line-height:1.25}
+@media(min-width:740px){.planGrid{grid-template-columns:repeat(4,minmax(0,1fr))}#v-planung .planGrid .tile{padding:12px;min-height:90px}}
+@media(max-width:359px){#v-planung .planGrid .tile{grid-template-columns:1fr;padding:8px}#v-planung .planGrid .tile .ico,#dash-planung .dact .ico{display:none}}
+@media(min-width:361px) and (max-width:620px){#opHome .oprow button{flex-basis:28%;padding:8px 4px;font-size:13px}}
+#v-paeckchen>.tiles{display:none!important} #v-paeckchen:not(.inpanel) #dash-paeckchen{display:block;max-width:860px;margin:0 auto} .cargoSummary{display:grid;grid-template-columns:minmax(0,1fr);gap:10px} .cargoSummary .dcard{padding:14px} .cargoTotal strong{font:750 22px/1.2 var(--f-head)} .cargoTotal div,.cargoSlot,.cargoSwitch{display:flex;align-items:center;justify-content:space-between;gap:8px} .cargoTotal div{font-size:13px}.cargoTotal progress{display:block;width:100%;height:14px;accent-color:var(--accent);margin:10px 0} .cargoAge table{width:100%;border-collapse:collapse;font-size:13px} .cargoAge :is(td,th){padding:8px 2px;text-align:right;border-bottom:1px solid var(--line);font-size:inherit;background:none} .cargoAge th:first-child{text-align:left}.cargoAge tfoot{font-weight:750;color:var(--accent)} .cargoTiles,.filterFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .cargoTiles button,.cargoLast,.cargoSlot{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:12px;min-width:0;text-align:left;overflow-wrap:anywhere} .cargoTiles button,.cargoLast{display:grid;gap:4px;align-content:center} .cargoTiles button:first-child{background:var(--accent);color:white} .cargoTiles .ico{width:21px;height:21px}.cargoTiles b,.cargoLast b{font-size:15px}.cargoTiles small,.cargoLast small{font-size:12px;font-weight:500} .cargoWarn{padding:10px;border-radius:12px;background:#fff0d6;color:#743511;font-weight:650;font-size:14px} .cargoWarn button,.cargoImport,.cargoSwitch button,#dropFilters button,.quickSet button{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--accent);font-weight:650;padding:8px;min-height:44px} .cargoSwitch{margin:8px 0}.cargoSwitch button{flex:1}.cargoSwitch button[aria-pressed=true]{background:var(--accent);color:white} #truckFrame #palsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px} #truckFrame #palsum>div{display:flex;gap:5px;align-items:center;padding:6px;min-width:0} #truckFrame #palsum b{font-size:16px;white-space:nowrap}#truckFrame #palsum span{font-size:12px} .cargoSlot{width:100%;margin-bottom:6px;min-height:54px}.cargoSlot span{font-weight:500}.cargoSlot b{display:block;font-size:15px}.cargoSlot small{font-size:13px;text-align:right} .cargoList summary,#dropTotals summary{min-height:44px;padding:12px 4px;cursor:pointer;font-weight:650} #truckFrame .lastSlot{outline:2px solid var(--accent);outline-offset:-2px} #truckFrame .drained:after{content:"Entladen";position:absolute;inset:auto 0 0;background:#505b55;color:white;font-size:11px} #dropSheet{width:min(540px,100vw);max-width:100vw;max-height:92dvh;border:0;border-radius:20px;margin:auto;background:var(--surface);color:var(--ink);padding:0;overscroll-behavior:contain} #dropSheet::backdrop{background:#11271fb0}#dropSheet .palx{padding:14px;margin:0;border:0;box-shadow:none} #dropSheet .pabh{display:flex;justify-content:space-between;align-items:center;gap:6px;position:sticky;top:0;background:var(--surface);padding:6px 0;z-index:6} #dropSheet .pabh b{overflow-wrap:anywhere;font-size:15px}#dropSheet .pabh button{flex:none} #dropSheet .pabbar{bottom:0;margin:0;padding:8px 0;background:var(--surface)} #dropSheet .pabr{flex-wrap:wrap;gap:6px}#dropSheet .pabl{flex:1 1 98px}#dropSheet .pabs{margin-left:auto} #dropSheet .pabs input{max-width:52px}#dropSheet .pabs button{width:44px} #dropSheet .pabsave{white-space:normal;height:auto;min-height:48px;line-height:1.2} #dropSheet .quickSet{display:flex;width:100%;gap:4px}.quickSet button{flex:1;min-width:0;padding:3px;font-size:14px} #dropBalance{font-size:14px;font-weight:650;margin:6px 0} #dropFilters{margin:10px 0}#dropFilters label{min-width:0}#dropFilters :is(select,input){width:100%;min-width:0;display:block;margin:4px 0} .filterFields label:first-child{grid-column:1/-1}#dropFilters button{margin:6px 5px 0 0} #abglist .abg[hidden]{display:none!important} @media(min-width:740px){.cargoTiles{grid-template-columns:repeat(4,minmax(0,1fr))}.filterFields{grid-template-columns:repeat(3,minmax(0,1fr))}.filterFields label:first-child{grid-column:auto}} @media(max-width:600px){#dropSheet{margin:auto auto 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}} @media(max-width:360px){.cargoAge :is(td,th){font-size:11px}.cargoSummary .dcard{padding:10px}.cargoTiles button{padding:10px}}
+.cargoTiles button:first-child small{color:white;opacity:1}
+
+#rbImport[hidden],#riChip[hidden]{display:none!important}
+#riChip{position:fixed;right:14px;bottom:90px;z-index:10001;box-shadow:0 3px 14px #0003}
+dialog#rbImport{width:min(1060px,96vw)}
+#rbImport #riList article{padding:5px 9px;margin:6px 0}
+#rbImport .riTop{display:flex;align-items:center;gap:6px}
+#rbImport .riTitle{background:transparent;text-align:left;border:0;box-shadow:none;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;border-left:4px solid #ad6d23;border-radius:4px;padding:8px;color:#183346}
+#rbImport .riTitle[data-state=ok]{border-color:#148362}
+#rbImport .riTitle[data-state=missing]{border-color:#bb443a}
+#rbImport .riTitle[data-state=dup]{border-color:#748292}
+#rbImport .riGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:10px 0}
+#rbImport .riGrid>div{min-width:0}
+#rbImport .riImage{overflow:auto;max-height:53vh;background:#eef3f6}
+#rbImport .riImage canvas{display:block}
+#riFilters button[aria-pressed=true]{background:#184864;color:white}
+#riFilters{margin:8px 0}
+#abr .abpos[data-arow].cl:not(.op){padding:6px 10px;margin:5px 0}
+#abr .abpos[data-arow].cl:not(.op) .stt{display:flex;align-items:center;flex-flow:row wrap;gap:5px 12px;min-width:0}
+#abr .abpos[data-arow] .stk{font-size:12px}
+#abr .bcard[draggable]{cursor:grab}
+@media(max-width:720px){#rbImport .riGrid{grid-template-columns:1fr}#rbImport .riImage{max-height:34vh}#rbImport footer button{font-size:13px;padding:7px}}
+
+/* Übersicht am Stellplatz auch bei langen Listen zusammen mit Speichern anzeigen. */
+#dropSheet{scroll-padding-block:64px 120px}
+#dropSheet .pab{grid-template-columns:minmax(0,1fr)}
+#dropSheet #distPlace{width:100%;min-width:0}
+#dropSheet .pabbar{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px 10px}
+#dropSheet #dropBalance{grid-column:1/-1;margin:0;line-height:1.3;overflow-wrap:anywhere}
+#dropSheet #dropBalance.cargoWarn{padding:5px 8px}
+@media(max-height:460px){
+ #dropSheet .pabbar{padding:4px 0;gap:4px 8px;grid-template-columns:44px minmax(0,1fr)}
+ #dropSheet .pabbar .pabmic{width:44px;height:44px}
+ #dropSheet .pabsave{min-height:44px;font-size:15px}
+}
+/* Disclosure buttons stay reachable next to independent header actions. */
+body .panel .clhd button.clToggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;min-height:44px;padding:0;margin:0 -6px 0 0;border:0;background:transparent;color:var(--mute)}
+body .panel .clhd button.clToggle:hover{background:var(--mf-tint)}
+
+/* Erste Aktionen ohne Scrollen, mit Platz für längere Beschriftungen */
+#opHome .mfLead .opcard{padding:14px 16px}
+#opHome .mfLead strong{margin:3px 0;font-size:22px}
+#opHome .mfLead b{margin-top:10px;min-height:44px}
+#opHome .mfActions,.abCapture{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:10px 0}
+#opHome .mfActions button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:8px 1px;margin:0;font-size:13px;font-weight:650;line-height:1.2;background:var(--surface);border:1px solid var(--line);border-radius:13px;color:var(--ink);overflow-wrap:anywhere}
+#opHome .mfActions button .ico{width:21px;height:21px;color:var(--mf-link)}
+#opHome .mfActions button:is(:hover,:active){background:var(--mf-warm)}
+#opHome .rbQuick button{min-width:0;overflow-wrap:anywhere}
+.abCapture button{min-width:0;min-height:46px;font-weight:650;font-size:14px;padding:8px 5px;line-height:1.25}
+@media(min-width:650px){#opHome .mfActions button{flex-direction:row;gap:9px;font-size:15px;min-height:48px}}
+@media(max-width:365px){#opHome .mfActions{gap:4px}#opHome .mfActions button,#opHome .rbQuick button{font-size:12px;padding-inline:2px}.abCapture button{font-size:13px}}
+#rbImport .riInfo summary{cursor:pointer;min-height:38px;font-size:14px;font-weight:650;padding:7px 0}
+#rbImport #riDiscard{background:transparent;color:#a21c30;margin:18px 0 6px;border-color:#d9b8bf;font-weight:550}
+#rbImport #riCount:empty{display:none}
+#rbImport #riCount{font-size:13px;overflow-wrap:anywhere}
+dialog#rbImport footer{border-top:1px solid #d5e0e5;z-index:2;gap:6px;padding-block:9px}
+#rbImport footer button{font-size:14px;padding:8px;min-height:44px;line-height:1.2}
+@media(max-width:450px){
+ dialog#rbImport footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #rbImport #riCount{grid-column:1/-1;grid-row:1;text-align:center}
+ #rbImport footer button{min-width:0;font-size:13px;padding:6px 2px;white-space:normal;overflow-wrap:anywhere}
+}
+
+#rbImport label.riFiles{display:grid;position:relative;text-align:center;padding:11px 8px;cursor:pointer;border:2px dashed #7ba1ad;border-radius:12px;background:#f3f8fa;gap:4px}
+#rbImport .riFiles b{font-size:15px;color:#0d546f}
+#rbImport .riFiles span{font-size:13px}
+#rbImport .riFiles input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#rbImport .riFiles:focus-within{outline:3px solid #197bc2;outline-offset:2px}
+#toasts .note{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 6px 6px 14px;overflow-wrap:anywhere}
+#toasts .note button{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;margin:0;color:inherit;background:transparent;border:none}
+#toasts .note button:hover{background:#80808033}
+body:has(#fab:not([hidden])) #toasts{bottom:calc(145px + env(safe-area-inset-bottom,0px))}
+@media(min-width:900px){body:has(#fab:not([hidden])) #toasts{bottom:20px;max-width:calc(100% - 440px)}}
