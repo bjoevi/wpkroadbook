@@ -1,6 +1,6 @@
 /* Roadbook – Offline-Unterstützung. Die App selbst wird immer zuerst frisch geladen (Updates sofort),
    bei fehlender Verbindung aus dem Zwischenspeicher. Datenbankanfragen werden nie zwischengespeichert. */
-var V='wpk-roadbook-live-v10';
+var V='wpk-roadbook-live-v11';
 var CORE=['./','index.html','rb.html','datenschutz.html','unfallbericht.pdf','abrtpl.js','config.js','receipts.js','layout.css','roadbook.css','qr.js','zip.min.js','pdf-lib.min.js','roadbook.js','favicon-32.png','favicon-64.png','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/Inter-Regular.woff','fonts/Inter-Medium.woff','fonts/Inter-SemiBold.woff','fonts/InterDisplay-Bold.woff','fonts/InterDisplay-ExtraBold.woff'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.startsWith("wpk-roadbook-live-")&&k!==V;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
