@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de"><head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">
+<html lang="de"><head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">
 <title>TEST · Roadbook</title><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1c5c45;color:#fff;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
 .b{max-width:420px}.b a{color:white}.b img{width:88px;height:88px;border-radius:20px;margin-bottom:14px}.b h1{font-size:22px;margin:0 0 8px}.b p{margin:6px 0;opacity:.92}.sp{width:34px;height:34px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;margin:16px auto;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style>
@@ -21,14 +21,37 @@ try{if('serviceWorker' in navigator&&/^https:/.test(location.protocol))navigator
 function keyBytes(){if(/^[0-9a-f]{64}$/.test(key)){var u=new Uint8Array(32);for(var i=0;i<32;i++)u[i]=parseInt(key.substr(i*2,2),16);return u;}return b64d(key);}
 async function dec(pl){var raw=b64d(pl.replace(/^v1:/,'')),iv=raw.slice(0,12),ct=raw.slice(12),kb=keyBytes();if(kb.length!==32)throw new Error('kurz');var k=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']);
  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},k,ct));}
-function show(html){document.open();document.write(html);document.close();if(!document.querySelector("a[data-privacy]")){var a=document.createElement("a");a.href="datenschutz.html";a.rel="noreferrer";a.target="_blank";a.textContent="Datenschutz";a.style.cssText="display:block;text-align:center;padding:18px";(document.querySelector("footer")||document.body).append(a)}}
+/* Der geteilte Inhalt läuft abgeschottet in einem Rahmen ohne Zugriff auf den Speicher dieser Adresse.
+   Nur die Etappen-Haken (Schlüssel „rbdone|…“) werden über Nachrichten in kleinen Mengen hier gespeichert. */
+var FR=null,DONE='rbdone|',LIM=40;
+function doneKeys(){var o={},n=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(DONE)===0&&n<LIM){var v=localStorage.getItem(k);if(v&&v.length<20000){o[k]=v;n++;}}}}catch(e){}return o;}
+function okKey(k){return typeof k==='string'&&k.indexOf(DONE)===0&&k.length<400;}
+window.addEventListener('message',function(e){if(!FR||e.source!==FR.contentWindow)return;var d=e.data;if(!d||typeof d!=='object')return;
+ try{if(d.rb==='set'&&okKey(d.k)&&typeof d.v==='string'&&d.v.length<20000){if(localStorage.getItem(d.k)===null&&Object.keys(doneKeys()).length>=LIM)return;localStorage.setItem(d.k,d.v);}
+  else if(d.rb==='del'&&okKey(d.k))localStorage.removeItem(d.k);
+  else if(d.rb==='tel'&&typeof d.h==='string'&&/^tel:\+?[0-9 ()\/.-]{3,32}$/.test(d.h))location.href=d.h;}catch(x){}});
+var HID=0;document.addEventListener('visibilitychange',function(){if(document.hidden)HID=Date.now();else if(FR&&HID&&Date.now()-HID>120000&&navigator.onLine!==false)location.reload();});
+function show(html){
+ var shim='<scr'+'ipt>(function(){var D='+JSON.stringify(doneKeys()).replace(/</g,'\\u003c')+',P=parent,H=Object.prototype.hasOwnProperty;'
+ +'var S={getItem:function(k){k=String(k);return H.call(D,k)?D[k]:null;},setItem:function(k,v){k=String(k);v=String(v);D[k]=v;P.postMessage({rb:"set",k:k,v:v},"*");},removeItem:function(k){k=String(k);delete D[k];P.postMessage({rb:"del",k:k},"*");},clear:function(){},key:function(i){return Object.keys(D)[i]||null;},get length(){return Object.keys(D).length;}};'
+ +'try{Object.defineProperty(window,"localStorage",{configurable:true,get:function(){return S;}});}catch(e){}'
+ +'document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href^=\'tel:\']");if(a){e.preventDefault();P.postMessage({rb:"tel",h:a.getAttribute("href")},"*");}},true);})();</scr'+'ipt>';
+ var t=/<title>([^<]*)<\/title>/i.exec(html);
+ if(!/<a[^>]+data-privacy/i.test(html))html=html.replace(/<\/body>/i,'<a data-privacy href="datenschutz.html" target="_blank" rel="noreferrer" style="display:block;text-align:center;padding:18px">Datenschutz</a></body>');
+ html=/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(m){return m+shim;}):shim+html;
+ FR=document.createElement('iframe');FR.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');FR.setAttribute('referrerpolicy','no-referrer');FR.title='Geteiltes Roadbook';
+ FR.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#f4f7f5';FR.srcdoc=html;
+ document.documentElement.style.cssText='height:100%;overflow:hidden';document.body.style.cssText='margin:0;padding:0;height:100%;overflow:hidden;display:block';
+ document.body.textContent='';document.body.appendChild(FR);
+ if(t){var tx=document.createElement('textarea');tx.innerHTML=t[1];document.title=tx.value;}}
+function keep(id,pl){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('rb-c-')===0&&k!=='rb-c-'+id)ks.push(k);}ks.slice(0,Math.max(0,ks.length-2)).forEach(function(k){localStorage.removeItem(k);});localStorage.setItem('rb-c-'+id,pl);}catch(e){}}
 (async function(){var cached=null;try{cached=localStorage.getItem('rb-c-'+id);}catch(e){}
  var pl=null;try{var r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/rb_freigabe_laden',{method:'POST',headers:{'apikey':CFG.supabaseAnonKey,'Authorization':'Bearer '+CFG.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify({p_id:id})});
   if(r.ok){pl=await r.json();if(!pl){try{localStorage.removeItem('rb-c-'+id);if(JSON.parse(localStorage.getItem('rb-last'))?.id===id)localStorage.removeItem('rb-last');}catch(e){}fail('Dieses Roadbook wurde zurückgezogen oder ist abgelaufen.');return;}}}catch(e){}
  if(!pl&&cached){pl=cached;}
  if(!pl){fail('Keine Verbindung. Bitte mit Internet erneut öffnen. Danach funktioniert das Roadbook auch ohne Internet.');return;}
  try{var html=await dec(pl);}catch(e){try{if(localStorage.getItem('rb-c-'+id)===pl)localStorage.removeItem('rb-c-'+id);}catch(x){}fail(e&&e.message==='kurz'?'Der Link wurde beim Weiterleiten abgeschnitten. Bitte den Link aus der Nachricht vollständig kopieren und öffnen.':'Dieser Link passt nicht mehr zum aktuellen Stand. Bitte den neuesten Link aus der Nachricht öffnen oder die Tourleitung um einen neuen Link bitten.');return;}
- if(pl!==cached){try{localStorage.setItem('rb-c-'+id,pl);}catch(e){}}
+ if(pl!==cached)keep(id,pl);
  show(html);})();
 })();
 </script></body></html>

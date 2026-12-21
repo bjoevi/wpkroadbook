@@ -2,6 +2,7 @@
 <html lang="de">
 <head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RlwhD3p08iKzDm44b8X5N42OX8H09KtxzDCp+a0hclw=' 'sha256-FemnsuYOOuhtG6V+6WZCmOLCEyBaagqQoCAib8vawos='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://tile.openstreetmap.org https://tile.openstreetmap.de https://router.project-osrm.org https://valhalla1.openstreetmap.de https://photon.komoot.io https://nominatim.openstreetmap.org https://overpass-api.de https://api.frankfurter.dev https://weihnachtspaeckchenkonvoi.de; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'self' blob: data:; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>(function(){var n=navigator;if(/iP(hone|ad|od)/.test(n.userAgent)||(n.platform==="MacIntel"&&n.maxTouchPoints>1)){var m=document.querySelector("meta[name=viewport]");if(m)m.setAttribute("content","width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover");}})();</script>
 <meta name="theme-color" content="#f2f5f3" media="(prefers-color-scheme: light)">
@@ -27,7 +28,7 @@
 
 <div class="wrap">
 <header id="apphead"><span id="syncbar" hidden></span>
-<button type="button" class="hb" id="btnBack" hidden aria-label="Zurück zur Übersicht"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button type="button" class="hb" id="btnBack" hidden aria-label="Zurück"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="blbl"></span></button>
 <div class="ht"><h1 id="apptitle">Planung</h1><span id="syncstate"><span class="dot"></span>Lokal</span></div>
 <span id="presence" class="mute"></span>
 <button type="button" class="hb primary" id="btnInvite" hidden aria-label="Einladen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M3 21v-1a6 6 0 0 1 12 0v1M19 8v6M16 11h6"/></svg><span class="lbl">Einladen</span></button>
@@ -54,7 +55,7 @@
 <p class="small" id="ivtext"></p><p class="small info" id="ivnew" hidden></p>
 <div id="ivform"><label for="ivwho">Name der Person</label><input id="ivwho" autocomplete="off" placeholder="z. B. Anna Beispiel" maxlength="60"><p class="small mute">Jede Person bekommt einen eigenen Link. So kannst du den Zugang später in den Einstellungen einzeln widerrufen.</p><div class="row"><button type="button" class="primary" id="ivmake">Persönlichen Link erstellen</button></div></div>
 <div id="ivres" hidden><p class="small" id="ivfor"></p>
-<div class="iqr" id="iqr"></div><div class="line"><input id="ilink" readonly aria-label="Einladungslink" onfocus="this.select()"><button type="button" id="icopy">Kopieren</button></div>
+<div class="iqr" id="iqr"></div><div class="line"><input id="ilink" readonly aria-label="Einladungslink"><button type="button" id="icopy">Kopieren</button></div>
 <div class="row ishare"><a class="btnl" id="iwa" target="_blank" rel="noopener">WhatsApp</a><a class="btnl" id="isms">SMS</a><a class="btnl" id="imail">E-Mail</a><button type="button" id="ishare" hidden>Teilen …</button></div>
 <p class="small mute">Der Link enthält den Schlüssel. Die Daten liegen nur verschlüsselt auf dem Server. Mit „Teilen beenden“ oben löschst du sie dort, dein Stand bleibt in diesem Browser.</p>
 </div>
