@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const DEVICE_CACHE="wpk-roadbook-live-v12",DEVICE_CORE=['./','index.html','rb.html','datenschutz.html','unfallbericht.pdf','abrtpl.js','config.js','receipts.js','layout.css','roadbook.css','qr.js','zip.min.js','pdf-lib.min.js','lib/supabase.js','roadbook.js','favicon-32.png','favicon-64.png','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/Inter-Regular.woff','fonts/Inter-Medium.woff','fonts/Inter-SemiBold.woff','fonts/InterDisplay-Bold.woff','fonts/InterDisplay-ExtraBold.woff'];
+const DEVICE_CACHE="wpk-roadbook-live-v13",DEVICE_CORE=['./','index.html','rb.html','datenschutz.html','uebernahme.html','uebernahme.js','unfallbericht.pdf','abrtpl.js','config.js','receipts.js','layout.css','roadbook.css','qr.js','zip.min.js','pdf-lib.min.js','lib/supabase.js','roadbook.js','favicon-32.png','favicon-64.png','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/Inter-Regular.woff','fonts/Inter-Medium.woff','fonts/Inter-SemiBold.woff','fonts/InterDisplay-Bold.woff','fonts/InterDisplay-ExtraBold.woff'];
 (function(){var b=document.body,s=document.createElement('div');s.id='scr';[].slice.call(b.childNodes).forEach(function(n){if(n.nodeType===1&&/^(SCRIPT|STYLE)$/.test(n.tagName))return;s.appendChild(n);});b.insertBefore(s,b.firstChild);['tabbar','toasts'].forEach(function(id){var e=document.getElementById(id);if(e)b.appendChild(e);});})();
 var SCR=document.getElementById('scr');
 var LOGO='data:image/png;base64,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';
@@ -288,6 +288,34 @@ async function showSavedReceipt(id){
 /* ---------- Gemeinsame Nutzung per Einladungslink (Supabase, Ende-zu-Ende verschlüsselt) ---------- */
 var CFG=window.ROADBOOK_CONFIG||{};
 if(CFG.supabaseUrl)CFG.supabaseUrl=String(CFG.supabaseUrl).trim().replace(/\/+(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,'');
+if(CFG.api)CFG.api=String(CFG.api).trim();
+/* Eigene Datenbank auf wpkroadbook.de (PHP und MySQL bei ALL-INKL). Gleiche Funktionen wie bisher in Supabase,
+   Inhalte bleiben im Browser verschlüsselt. Der Abgleich zwischen Geräten läuft per Puls alle paar Sekunden. */
+function dbOn(){return !!(CFG.api||(CFG.supabaseUrl&&CFG.supabaseAnonKey));}
+async function apiCall(f,a,t){var r,j=null;
+ try{r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({f:f,a:a||{},t:t||undefined}),cache:'no-store',credentials:'omit',mode:'cors'});}catch(e){return {data:null,error:{message:'Failed to fetch: keine Verbindung'}};}
+ try{j=await r.json();}catch(e){}
+ if(!r.ok||!j||j.error)return {data:null,error:{message:(j&&j.error&&j.error.message)||('HTTP '+r.status),code:(j&&j.error&&j.error.code)||('HTTP'+r.status),status:r.status}};
+ return {data:j.data===undefined?null:j.data,error:null};}
+function rbChannel(name,opts){var key=(opts&&opts.config&&opts.config.presence&&opts.config.presence.key)||'';
+ var ch={bh:[],ph:[],st:{},meta:null,cb:null,since:0,dead:false,timer:0,ok:false,busy:false,
+  on:function(t,f,fn){if(t==='broadcast')ch.bh.push(fn);else if(t==='presence')ch.ph.push(fn);return ch;},
+  subscribe:function(cb){ch.cb=cb||null;document.addEventListener('visibilitychange',vis);tick();return ch;},
+  send:function(){return Promise.resolve('ok');},
+  track:function(m){ch.meta=m;clearTimeout(ch.timer);ch.timer=setTimeout(tick,400);return Promise.resolve('ok');},
+  presenceState:function(){return ch.st;},
+  unsubscribe:function(){ch.dead=true;clearTimeout(ch.timer);document.removeEventListener('visibilitychange',vis);}};
+ function vis(){if(!document.hidden&&!ch.dead){clearTimeout(ch.timer);tick();}}
+ async function tick(){if(ch.dead||ch.busy||!C.konvoi)return;ch.busy=true;
+  try{var r=await apiCall('mappe_puls',dbArgs({p_schluessel:key,p_info:ch.meta,p_seit:ch.since}));if(ch.dead)return;
+   if(r.error){if(ch.ok){ch.ok=false;if(ch.cb)ch.cb('CHANNEL_ERROR');}}
+   else{var d=r.data||{},st={},had=ch.since;(d.praesenz||[]).forEach(function(p){(st[p.s]=st[p.s]||[]).push(p.i||{});});ch.st=st;ch.since=d.jetzt||Date.now();
+    if(!ch.ok){ch.ok=true;if(ch.cb)ch.cb('SUBSCRIBED');}
+    if(had)(d.bereiche||[]).forEach(function(x){ch.bh.forEach(function(fn){try{fn({payload:{b:x.bereich,v:x.version}});}catch(e){}});});
+    ch.ph.forEach(function(fn){try{fn();}catch(e){}});}
+  }finally{ch.busy=false;if(!ch.dead){clearTimeout(ch.timer);ch.timer=setTimeout(tick,document.hidden?30000:(ch.ok?4000:10000));}}}
+ return ch;}
+function rbClient(){return {rpc:function(f,a){return apiCall(f,a);},channel:rbChannel,removeChannel:function(ch){if(ch&&ch.unsubscribe)ch.unsubscribe();}};}
 if(window.__CFG_ERR)setTimeout(function(){toast('Die Datei config.js enthält einen Fehler („'+window.__CFG_ERR+'“). Einladungen funktionieren deshalb nicht, gespeichert wird nur in diesem Browser. Bitte config.js prüfen (z. B. fehlendes Komma).');},800);
 var MYNAME='';try{MYNAME=localStorage.getItem('roadbook-name')||'';}catch(e){}
 var MAPKEY='roadbook-mappe';
@@ -319,7 +347,7 @@ function setSync(kind,text){
  var el=$('syncstate');if(!el)return;C.state=kind;el.innerHTML='<span class="dot '+(kind==='ok'?'on':kind==='busy'?'busy':kind==='off'?'off':'')+'"></span>'+esc(text);}
 function meTag(){return MYNAME||'';}
 function syncLabel(){return C.owner?'Abgleich aktiv':(C.role==='helfer'?'Päckchen-Zugang':'Gemeinsame Planung')+(MYNAME?' · '+MYNAME:'');}
-function localLabel(){return 'Nur hier gespeichert';}
+function localLabel(){return (typeof kontoLabel==='function'&&kontoLabel())||'Nur hier gespeichert';}
 /* Datenbank-Zugriff (nur über Funktionen, nur mit Zugangs-Token aus dem Link) */
 function dbArgs(o){o.p_sid=C.konvoi.id;o.p_tok=C.tok;if(C.plan)o.p_plan=C.plan;return o;}
 async function dbSave(sec,body,ver){var r=await C.client.rpc('mappe_speichern',dbArgs({p_bereich:sec,p_inhalt:body,p_version:ver||0}));if(r.error)throw r.error;bcast(sec,r.data);return r.data;}
@@ -486,7 +514,7 @@ function readStore(){try{return JSON.parse(localStorage.getItem(MAPKEY)||'null')
 function writeStore(o){try{if(o)localStorage.setItem(MAPKEY,JSON.stringify(o));else localStorage.removeItem(MAPKEY);return localResult('Zugang',true);}catch(e){return localResult('Zugang',false);}}
 function codeFromHash(){var m=/einladung=([A-Za-z0-9-]+)/.exec(location.hash||'');return m?abNormCode(m[1]):'';}
 function clearHash(){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
-async function ensureClient(){if(C.client)return true;if(!CFG.supabaseUrl||!CFG.supabaseAnonKey)return false;
+async function ensureClient(){if(C.client)return true;if(CFG.api&&!(window.supabase&&window.supabase.createClient)){C.client=rbClient();C.on=true;return true;}if(!CFG.supabaseUrl||!CFG.supabaseAnonKey)return false;
  var libs=['lib/supabase.js'];
  for(var li=0;li<libs.length&&!(window.supabase&&window.supabase.createClient);li++){try{await loadScript(libs[li]);}catch(e){}}
  if(!(window.supabase&&window.supabase.createClient))return false;
@@ -496,7 +524,7 @@ function barUpdate(){var inM=!!C.konvoi;try{drawDev();}catch(e){}$('btnInvite').
  $('btnLeave').hidden=!inM;btnLbl('btnLeave',C.owner?'Teilen beenden':'Verlassen');if(!inM){$('presence').textContent='';setSync('',localLabel());}}
 async function cloudInit(){
  $('syncbar').hidden=false;setSync('',localLabel());$('btnInvite').hidden=true;$('btnLeave').hidden=true;
- if(!CFG.supabaseUrl||!CFG.supabaseAnonKey){return;}
+ if(!dbOn()){return;}
  var code=codeFromHash(),st=readStore(),pl=planFromHash();
  if(code&&st&&st.code===code){if(pl&&!st.owner&&st.plan!==pl){st.plan=pl;writeStore(st);}clearHash();code='';}
  if(code){if(!(await ensureClient())){toast('Die Einladung konnte nicht geöffnet werden: keine Verbindung. Bitte Internetverbindung prüfen und den Link erneut öffnen.');barUpdate();return;}
@@ -4420,9 +4448,11 @@ function rbLinks(){try{return JSON.parse(localStorage.getItem('roadbook-links')|
 function rbLinksSave(L){try{localStorage.setItem('roadbook-links',JSON.stringify(L));}catch(e){}}
 function rbLinkKey(){return (PDFO.kv?'kv|':'tour|')+(regionOf()||'')+'|'+(PDFO.kv?'':(S.tour||''))+'|'+String(S.date||'').slice(0,4);}
 function rbLinkUrl(L){return new URL('rb.html',location.href.split('#')[0]).href+'#'+L.id+'.'+L.k;}
-async function rbRpc(fn,args){if(!CFG.supabaseUrl||!CFG.supabaseAnonKey)throw new Error('Keine Datenbank eingerichtet.');
+function rbFehler(t,st){return new Error(/zu_gross/.test(t)?'Die Web-Version ist zu groß.':/zu_viele/.test(t)?'Gerade wurden sehr viele Links erstellt. Bitte in einer Stunde erneut versuchen.':/speicher_voll|archiv_voll/.test(t)?'Der gemeinsame Speicher ist gerade voll. Bitte später erneut versuchen oder die Tourleitung informieren.':/fetch|keine Verbindung/i.test(t)?'Keine Verbindung. Bitte später erneut versuchen.':'Hochladen fehlgeschlagen ('+(st||t)+').');}
+async function rbRpc(fn,args){if(CFG.api){var x=await apiCall(fn,args);if(x.error)throw rbFehler(x.error.message||'',x.error.status);return x.data;}
+ if(!CFG.supabaseUrl||!CFG.supabaseAnonKey)throw new Error('Keine Datenbank eingerichtet.');
  var r=await fetch(CFG.supabaseUrl+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+CFG.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify(args)});
- if(!r.ok){var t='';try{t=(await r.json()).message||'';}catch(e){}throw new Error(/zu_gross/.test(t)?'Die Web-Version ist zu groß.':/zu_viele/.test(t)?'Gerade wurden sehr viele Links erstellt. Bitte in einer Stunde erneut versuchen.':/speicher_voll|archiv_voll/.test(t)?'Der gemeinsame Speicher ist gerade voll. Bitte später erneut versuchen oder die Tourleitung informieren.':'Hochladen fehlgeschlagen ('+r.status+').');}return r.json();}
+ if(!r.ok){var t='';try{t=(await r.json()).message||'';}catch(e){}throw rbFehler(t,r.status);}return r.json();}
 function rbHex(u){return Array.prototype.map.call(u,function(x){return (x<16?'0':'')+x.toString(16);}).join('');}
 function rbUnhex(h){var u=new Uint8Array(h.length/2);for(var i=0;i<u.length;i++)u[i]=parseInt(h.substr(i*2,2),16);return u;}
 async function rbPublish(html){var L=rbLinks(),k=rbLinkKey(),cur=L[k];if(cur&&shareYear(cur.d)===shareYear(Date.now())&&cur.scope!==shareContext())throw Error('Andere oder ältere Mappe. Bestehende Freigabe zuerst widerrufen oder einen anderen Tourstand wählen.');if(!cur||shareYear(cur.d)!==shareYear(Date.now()))cur={t:rbB64u(rbRand(24))};cur.scope=shareContext();cur.paused=false;
@@ -5019,7 +5049,7 @@ async function jaRollover(){var cy=new Date().getFullYear(),ly=0;try{ly=+localSt
 /* Ansicht in den Einstellungen */
 function jaFmt(v){return (Math.round(v)||0).toLocaleString('de-DE');}
 function jaRender(L){var host=$('jarch');if(!host)return;if(!canEdit('bericht')){host.textContent='Das Jahresarchiv steht nur der Planung zur Verfügung.';return}var cy=+(String(S.date||'').slice(0,4))||new Date().getFullYear();
- var head=(canEdit('bericht')?'<button type="button" data-privacy-control>Datenschutz & Web-Freigaben prüfen</button>':'')+'<p class="small" style="margin-top:8px">Speichert u. a. Beträge, Mengen, Etappen und Hotels zunächst auf diesem Gerät. Nur „Verschlüsselt hochladen“ sendet den ausgewählten Stand an Supabase. „Serverstände laden“ ruft gespeicherte Stände ab.</p>'
+ var head=(canEdit('bericht')?'<button type="button" data-privacy-control>Datenschutz & Web-Freigaben prüfen</button>':'')+'<p class="small" style="margin-top:8px">Speichert u. a. Beträge, Mengen, Etappen und Hotels zunächst auf diesem Gerät. Nur „Verschlüsselt hochladen“ sendet den ausgewählten Stand an den Roadbook-Server. „Serverstände laden“ ruft gespeicherte Stände ab.</p>'
   +'<details class="jawas"><summary>Was wird wann geleert?</summary><ul class="small"><li><b>Beim ersten Start nach erkanntem Jahreswechsel</b> versucht die App eine Archivierung. Anschließend werden Mitfahrerliste, Namen und Kennzeichen an den Fahrzeugen, Zimmerbelegung, Ansprechpartner, Aufgaben, Einrichtungen, Empfangsbestätigungen und die Abrechnung samt Belegen geleert. Abgaben, Fotos und Tankdaten können erhalten bleiben. Strecke, Hotels und Fahrzeuganzahl bleiben als Vorlage.</li><li><b>„Roadbook leeren“</b> (oben): für einen neuen Konvoi im selben Jahr. Löscht die Planung, behält Infoseiten, Ansprechpartner, Checklisten und das Archiv.</li><li><b>„Neue Abrechnung beginnen“</b> (unter Ausgaben): setzt die aktuelle Abrechnung zurück. Gerätekopien und Exporte gesondert prüfen.</li></ul></details>'
   +'<div class="jaact"><button type="button" class="mini primary" data-ja="snap">'+cy+' lokal archivieren</button><button type="button" class="mini" data-ja="pull">Serverstände laden</button><button type="button" class="mini" data-ja="key">Archiv-Schlüssel</button></div><div id="jamsg" class="small" role="status"></div>';
  if(!L.length){host.innerHTML=head+'<p class="mute small">Noch keine Jahre im Archiv.</p>';return;}
@@ -5047,7 +5077,7 @@ async function jaDraw(pull){var L=jaCache();jaRender(L);if(!pull)return;try{L=aw
    try{jaLocal(snap);jaRender(jaCache());$('jamsg').textContent='Lokal archiviert. Erneutes Archivieren derselben Tour im selben Jahr ersetzt diesen lokalen Stand.'}catch{m.textContent='Lokale Archivierung fehlgeschlagen. Speicher prüfen.'}return}
   if(a==='send'){
    const snap=jaCache().find(x=>x.id===b.dataset.id&&!x.sync);
-   if(!snap||!confirm('Diesen Jahresstand mit Kosten, Etappen und Hotels verschlüsselt an Supabase senden? Ein vorhandener Serverstand derselben Tour und desselben Jahres wird ersetzt.'))return;
+   if(!snap||!confirm('Diesen Jahresstand mit Kosten, Etappen und Hotels verschlüsselt an den Roadbook-Server senden? Ein vorhandener Serverstand derselben Tour und desselben Jahres wird ersetzt.'))return;
    b.disabled=true;try{await jaUpload(snap);jaRender(jaCache());$('jamsg').textContent='Upload bestätigt.'}catch{b.disabled=false;m.textContent='Abgleich nicht bestätigt. Lokalen Stand und Verbindung prüfen.'}return}
 
   if(a==='pull'){m.textContent='Wird geladen …';await jaDraw(true);var m2=$('jamsg');if(m2&&!m2.textContent)m2.textContent='Aktuell.';return;}
@@ -6635,7 +6665,7 @@ function pulseToday(r,b,day){
    ['unterwegs','Unterwegs',b('travel','Unterwegs-Seiten')+(w?b('route','Soll / Ist')+b('tasks','Aufgaben')+b('check','Checklisten')+b('departure','Abfahrtscheck'):'')],
    ['paeckchen','Päckchen',b('stock','Bestände')+b('give','Freie Abgabe')],
    ['abrechnung','Abrechnung',w?b('cost','+ Ausgabe')+b('fuel','+ Tanken'):''],
-   ['daten','Daten und Gerät',w?b('syncinfo','Abgleich und Geräte')+b('vault','Datensicherung')+b('package','Offline-Reisepaket')+b('ready','Systemcheck · Offline prüfen')+b('alerts','Prüfhinweise · '+alerts().length)+b('prefs','Anpassen'):b('syncinfo','Abgleich und Geräte')+b('ready','Offline prüfen')]
+   ['daten','Daten und Gerät',(kontoHier()?b('konto',KO.tok?'Konto · '+(kontoLabel()||'angemeldet'):'Konto und Sicherung'):'')+(w?b('syncinfo','Abgleich und Geräte')+b('vault','Datensicherung')+b('package','Offline-Reisepaket')+b('ready','Systemcheck · Offline prüfen')+b('alerts','Prüfhinweise · '+alerts().length)+b('prefs','Anpassen'):b('syncinfo','Abgleich und Geräte')+b('ready','Offline prüfen'))]
   ].filter(g=>g[2]);
   const first={paeckchen:'paeckchen',abrechnung:'abrechnung',planung:'unterwegs'}[APP.tab],i=G.findIndex(g=>g[0]===first);
   if(i>0)G.unshift(G.splice(i,1)[0]);
@@ -7041,6 +7071,7 @@ function pulseToday(r,b,day){
   if(cmd==='close'){dialog.close();return;}
   if(cmd==='travel')return panel('Unterwegs','<div class="opgrid">'+APPC.cockpit.items.map(it=>b(it.id==='check'?'check':'go-'+it.id,it.t)).join('')+'</div>');
   if(cmd==='hub')return panel('Mein Cockpit',hubHtml());
+  if(cmd==='konto'){if(dialog.open)dialog.close();return kontoOeffnen();}
   if(cmd==='alerts')return panel('Prüfhinweise',alerts().map(x=>b('go-'+x[1],x[0])).join('')||empty('Keine Auffälligkeiten in den geprüften Feldern.'));
   if(cmd==='undo'){dialog.close();undo();repaint();return;}
   if(cmd==='prefs')return settings();
@@ -7711,6 +7742,281 @@ function privacyControl(){
  });
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-privacy-control]'))privacyControl()});
+/* ---------- Konto: Anmeldung und verschlüsselte Sicherung aller Daten dieses Geräts ----------
+   Das Passwort verlässt das Gerät nie. Aus Passwort und E-Mail entstehen hier zwei getrennte Werte:
+   ein Anmeldewert für den Server (dort nur als Hash gespeichert) und ein Schlüssel, der den
+   zufälligen Datenschlüssel des Kontos öffnet. Ein Wiederherstellungsschlüssel öffnet ihn ebenfalls,
+   falls das Passwort vergessen wird. Der Server sieht nur verschlüsselte Texte. */
+var KO={tok:'',email:'',key:null,geraet:'',busy:false,timer:0,err:'',last:0,hash:'',files:null,phase:'',dlg:null,auf:false};
+const KO_ITER=600000,KO_ENC=new TextEncoder(),KO_DEC=new TextDecoder(),KO_TEIL=900000;
+/* Das Konto gibt es nur auf der eigenen Adresse, nicht auf der alten Brücke bjoevi.github.io */
+function kontoHier(){return !!CFG.api&&!/(^|\.)github\.io$/.test(location.hostname)&&!CFG.umzugAlt;}
+function koGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function koSet(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
+function koB64u(u){return u8b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function koCat(){var n=0,i,a=arguments;for(i=0;i<a.length;i++)n+=a[i].length;var o=new Uint8Array(n),p=0;for(i=0;i<a.length;i++){o.set(a[i],p);p+=a[i].length;}return o;}
+function koHex(u){return Array.prototype.map.call(u,function(x){return (x<16?'0':'')+x.toString(16);}).join('');}
+async function koRpc(f,a){var r=await apiCall(f,a,KO.tok);if(r.error){var m=r.error.message||'';if(m==='nicht_angemeldet'&&KO.tok)koAbmeldenLokal();var e=new Error(m);e.code=r.error.code;throw e;}return r.data;}
+function koText(m){m=String(m&&m.message||m||'');return /anmeldung_falsch/.test(m)?'E-Mail oder Passwort stimmt nicht.':/nicht_bestaetigt/.test(m)?'Die E-Mail-Adresse ist noch nicht bestätigt.':/code_falsch/.test(m)?'Der Code stimmt nicht.':/code_abgelaufen/.test(m)?'Der Code ist abgelaufen. Bitte einen neuen anfordern.':/zu_viele/.test(m)?'Zu viele Versuche. Bitte etwas später erneut versuchen.':/email_ungueltig/.test(m)?'Bitte eine gültige E-Mail-Adresse eingeben.':/mail_fehler/.test(m)?'Die E-Mail konnte nicht verschickt werden. Bitte später erneut versuchen.':/speicher_voll|zu_gross/.test(m)?'Der Speicher auf wpkroadbook.de ist voll.':/fetch|keine Verbindung/i.test(m)?'Keine Verbindung zu wpkroadbook.de.':/nur_auf/.test(m)?'Das Konto gibt es nur auf wpkroadbook.de.':/schluessel_falsch/.test(m)?'Der Wiederherstellungsschlüssel passt nicht. Prüfe die Eingabe oder wähle „Neu beginnen“.':m||'Unbekannter Fehler';}
+
+// ---------- Schlüssel ----------
+async function koAbleiten(email,pw){
+ var base=await crypto.subtle.importKey('raw',KO_ENC.encode(pw),'PBKDF2',false,['deriveBits']);
+ var bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:KO_ENC.encode('wpkroadbook-konto|'+String(email).trim().toLowerCase()),iterations:KO_ITER},base,256);
+ var hk=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveBits','deriveKey']),salt=new Uint8Array(32);
+ var a=new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:salt,info:KO_ENC.encode('anmeldung')},hk,256));
+ var kek=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:salt,info:KO_ENC.encode('datenschluessel')},hk,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey']);
+ return {pw:'rb1.'+koB64u(a),kek:kek};}
+async function koRecKek(code,saltB64){var base=await crypto.subtle.importKey('raw',KO_ENC.encode(koNormCode(code)),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64u8(saltB64),iterations:150000},base,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey']);}
+function koNormCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function koNeuerCode(){var a=crypto.getRandomValues(new Uint8Array(25)),s='';for(var i=0;i<25;i++){s+=AB_ALPH[a[i]%32];if(i%5===4&&i<24)s+='-';}return s;}
+async function koWrap(K,kek){var iv=crypto.getRandomValues(new Uint8Array(12));return u8b64(koCat(iv,new Uint8Array(await crypto.subtle.wrapKey('raw',K,kek,{name:'AES-GCM',iv:iv}))));}
+async function koUnwrap(s,kek,ext){var b=b64u8(s);return crypto.subtle.unwrapKey('raw',b.slice(12),kek,{name:'AES-GCM',iv:b.slice(0,12)},{name:'AES-GCM',length:256},!!ext,['encrypt','decrypt']);}
+async function koLokal(K){var raw=await crypto.subtle.exportKey('raw',K);return crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);}
+function koDb(){return new Promise(function(res,rej){try{var q=indexedDB.open('roadbook-konto',1);q.onupgradeneeded=function(){q.result.createObjectStore('k',{keyPath:'id'});};q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};}catch(e){rej(e);}});}
+async function koKeyLaden(){try{var db=await koDb();return await new Promise(function(res){var t=db.transaction('k','readonly'),r=t.objectStore('k').get('k');r.onsuccess=function(){res(r.result||null);};r.onerror=function(){res(null);};});}catch(e){return null;}}
+async function koKeySpeichern(K){var db=await koDb();await new Promise(function(res,rej){var t=db.transaction('k','readwrite');if(K)t.objectStore('k').put({id:'k',key:K,email:KO.email});else t.objectStore('k').delete('k');t.oncomplete=res;t.onerror=function(){rej(t.error);};});}
+async function koEnc(bytes){var iv=crypto.getRandomValues(new Uint8Array(12));return 'v1:'+u8b64(koCat(iv,new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},KO.key,bytes))));}
+async function koDec(s){var b=b64u8(String(s).replace(/^v1:/,''));return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KO.key,b.slice(12)));}
+async function koZip(u){if(typeof CompressionStream!=='function')return koCat(new Uint8Array([0]),u);var out=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());return koCat(new Uint8Array([1]),out);}
+async function koUnzip(u){if(u[0]===0)return u.slice(1);return new Uint8Array(await new Response(new Blob([u.slice(1)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());}
+
+// ---------- Anmelden, Registrieren, Passwort ----------
+function koSitzung(d){KO.tok=d.token;KO.email=d.email;koSet('roadbook-konto-sitzung',d.token);koSet('roadbook-konto-email',d.email);}
+async function koEntsperren(email,pw){
+ var ab=await koAbleiten(email,pw),k=await koRpc('konto_lesen',{});
+ if(!k)return {neu:true,ab:ab};
+ var K;try{K=await koUnwrap(k.wrap_pw,ab.kek,false);}catch(e){throw new Error('Das Passwort öffnet die Sicherung nicht. Bitte „Passwort vergessen“ mit dem Wiederherstellungsschlüssel nutzen.');}
+ KO.key=K;await koKeySpeichern(K);return {neu:false,ab:ab};}
+async function koKontoAnlegen(ab){
+ var K=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']),code=koNeuerCode(),salt=u8b64(crypto.getRandomValues(new Uint8Array(16)));
+ var rk=await koRecKek(code,salt);
+ await koRpc('konto_anlegen',{p_wrap_pw:await koWrap(K,ab.kek),p_rec_salt:salt,p_wrap_rec:await koWrap(K,rk)});
+ KO.key=await koLokal(K);await koKeySpeichern(KO.key);return code;}
+async function koAnmelden(email,pw){
+ var ab=await koAbleiten(email,pw),d=await apiCall('konto_anmelden',{p_email:email,p_pw:ab.pw});
+ if(d.error)throw new Error(d.error.message);
+ koSitzung(d.data);var r=await koEntsperren(email,pw);
+ return r.neu?{code:await koKontoAnlegen(r.ab)}:{};}
+async function koRegistrieren(email,pw){var ab=await koAbleiten(email,pw),d=await apiCall('konto_registrieren',{p_email:email,p_pw:ab.pw});if(d.error)throw new Error(d.error.message);KO.reg={email:email,ab:ab};}
+async function koBestaetigen(email,code){var d=await apiCall('konto_bestaetigen',{p_email:email,p_code:code});if(d.error)throw new Error(d.error.message);koSitzung(d.data);
+ var ab=KO.reg&&KO.reg.email===email?KO.reg.ab:null;KO.reg=null;if(!ab)return {anmelden:true};return {code:await koKontoAnlegen(ab)};}
+/* Erst Schlüssel prüfen, dann Passwort und Verpackung in einem Schritt wechseln: ein falscher Schlüssel ändert nichts. */
+async function koNeuesPasswort(email,mailcode,rec,pw){
+ var k=await apiCall('konto_schluessel_lesen',{p_email:email,p_code:mailcode});if(k.error)throw new Error(k.error.message);k=k.data;
+ var ab=await koAbleiten(email,pw),K=null,wrap=null;
+ if(k){if(!koNormCode(rec))throw new Error('schluessel_falsch');try{K=await koUnwrap(k.wrap_rec,await koRecKek(rec,k.rec_salt),true);}catch(e){throw new Error('schluessel_falsch');}wrap=await koWrap(K,ab.kek);}
+ var d=await apiCall('konto_passwort_neu',{p_email:email,p_code:mailcode,p_pw:ab.pw,p_wrap_pw:wrap});
+ if(d.error)throw new Error(d.error.message);koSitzung(d.data);
+ if(!K)return {code:await koKontoAnlegen(ab)};
+ KO.key=await koLokal(K);await koKeySpeichern(KO.key);return {};}
+async function koNeuBeginnen(email,pw){/* Ohne Schlüssel: neuer Datenschlüssel, alte Sicherungen werden gelöscht */
+ var ab=await koAbleiten(email,pw),K=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']),code=koNeuerCode(),salt=u8b64(crypto.getRandomValues(new Uint8Array(16)));
+ await koRpc('konto_zuruecksetzen',{p_wrap_pw:await koWrap(K,ab.kek),p_rec_salt:salt,p_wrap_rec:await koWrap(K,await koRecKek(code,salt))});
+ KO.key=await koLokal(K);await koKeySpeichern(KO.key);KO.hash='';KO.files=null;koSet('roadbook-konto-stand','');return code;}
+async function koPasswortAendern(alt,neu){
+ var a=await koAbleiten(KO.email,alt),n=await koAbleiten(KO.email,neu),k=await koRpc('konto_lesen',{}),K;
+ try{K=await koUnwrap(k.wrap_pw,a.kek,true);}catch(e){throw new Error('anmeldung_falsch');}
+ await koRpc('konto_passwort_aendern',{p_pw_alt:a.pw,p_pw:n.pw,p_wrap_pw:await koWrap(K,n.kek)});}
+function koAbmeldenLokal(){KO.tok='';KO.key=null;KO.hash='';KO.files=null;clearTimeout(KO.timer);koSet('roadbook-konto-sitzung','');koSet('roadbook-konto-stand','');koKeySpeichern(null).catch(function(){});koZeigen();}
+async function koAbmelden(){try{await koRpc('konto_abmelden',{});}catch(e){}koAbmeldenLokal();}
+
+// ---------- Sicherung ----------
+function koGeraet(){var g=koGet('roadbook-konto-geraet');if(!/^[0-9a-f]{32}$/.test(g)){g=koHex(crypto.getRandomValues(new Uint8Array(16)));koSet('roadbook-konto-geraet',g);}return g;}
+function koGeraetName(){var u=navigator.userAgent||'',os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':/Mac OS X/.test(u)?'Mac':/Windows/.test(u)?'Windows':/Linux/.test(u)?'Linux':'Gerät',
+ br=/Edg\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Browser';return os+' · '+br;}
+function koLs(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||/^roadbook-(konto|umgezogen)|^roadbook-maps-v1/.test(k)||k.indexOf('rb-c-')===0)continue;if(k.indexOf('roadbook')===0||k.indexOf('rbdone|')===0)o[k]=localStorage.getItem(k);}return o;}
+function koDateien(){var out=[],seen={};function add(bill,m){if(!m||!m.id||seen[(bill?'b':'f')+m.id])return;if(C.konvoi&&m.up)return;seen[(bill?'b':'f')+m.id]=1;out.push({bill:bill,meta:m});}
+ try{deviceManifest().forEach(function(x){add(x.bill,x.meta);});}catch(e){}
+ return out;}
+function koLeer(){if(koGet(MAPKEY))return false;var s=S||{},a=(typeof ab!=='undefined'&&ab)||{};
+ return !((s.abgaben||[]).length||(s.vias||[]).length||(s.start&&s.start.name)||(s.ziel&&s.ziel.name)||(s.mf||[]).length||(s.beitrList||[]).length||(a.rows||[]).length||(a.belege||[]).length);}
+function koMerk(){if(!KO.key||!KO.tok)return;clearTimeout(KO.timer);KO.timer=setTimeout(function(){koSichern().catch(function(){});},20000);}
+async function koSichern(sofort){
+ if(!KO.key||!KO.tok||KO.busy||navigator.onLine===false)return false;KO.busy=true;KO.err='';koStatus();
+ try{
+  var ls=koLs(),dat=koDateien(),plan=JSON.stringify(ls);
+  var h=koHex(new Uint8Array(await crypto.subtle.digest('SHA-256',KO_ENC.encode(plan+'|'+dat.map(function(x){return x.meta.id;}).join(',')))));
+  if(!KO.files){KO.files={};(await koRpc('konto_dateien_liste',{})||[]).forEach(function(x){if(x.teile>=x.anzahl)KO.files[x.id]=1;});}
+  var neu=0;
+  for(var i=0;i<dat.length;i++){var d=dat[i],id=(d.bill?'b-':'f-')+d.meta.id;if(KO.files[id]||!/^[A-Za-z0-9_.-]{1,80}$/.test(d.meta.id))continue;
+   var o=await (d.bill?bGetLocal:fGetLocal)(d.meta.id);if(!o||!o.data)continue;
+   var kopf={};Object.keys(o).forEach(function(k){if(k!=='data')kopf[k]=o[k];});var kb=KO_ENC.encode(JSON.stringify(kopf)),len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,kb.length);
+   var enc=await koEnc(koCat(len,kb,new Uint8Array(o.data))),raw=b64u8(enc.slice(3)),n=Math.ceil(raw.length/KO_TEIL);
+   if(n>40)continue;
+   for(var t=0;t<n;t++)await koRpc('konto_datei_speichern',{p_id:id,p_teil:t,p_anzahl:n,p_daten:u8b64(raw.subarray(t*KO_TEIL,(t+1)*KO_TEIL))});
+   KO.files[id]=1;neu++;}
+  if(h!==KO.hash||neu){
+   var snap={v:1,t:Date.now(),geraet:koGeraet(),name:koGeraetName(),ls:ls,dateien:dat.map(function(x){return {a:x.bill?'b':'f',id:x.meta.id};})};
+   var kopf2={name:snap.name,t:snap.t,abgaben:(S.abgaben||[]).length,ausgaben:((typeof ab!=='undefined'&&ab&&ab.rows)||[]).length,dateien:dat.length,mappe:!!C.konvoi,tour:(typeof tourLabel==='function'?tourLabel():'')||''};
+   await koRpc('konto_stand_speichern',{p_dateien:dat.map(function(x){return (x.bill?'b-':'f-')+x.meta.id;}),p_geraet:koGeraet(),p_kopf:await koEnc(KO_ENC.encode(JSON.stringify(kopf2))),p_inhalt:await koEnc(await koZip(KO_ENC.encode(JSON.stringify(snap))))});
+   KO.hash=h;KO.files=null;}
+  KO.last=Date.now();koSet('roadbook-konto-stand',JSON.stringify({h:KO.hash,t:KO.last}));return true;
+ }catch(e){KO.err=koText(e);return false;}finally{KO.busy=false;koStatus();}}
+async function koStaende(){var l=await koRpc('konto_staende',{})||[],out=[];for(var i=0;i<l.length;i++){var k={};try{k=JSON.parse(KO_DEC.decode(await koDec(l[i].kopf)));}catch(e){k={name:'Unlesbar'};}out.push(Object.assign({geraet:l[i].geraet,geaendert:l[i].geaendert,groesse:l[i].groesse,ich:l[i].geraet===koGet('roadbook-konto-geraet')},k));}return out;}
+/* Stand holen, entschlüsseln und für die Übernahmeseite bereitlegen. Die Seite schreibt alles, ohne dass die App dazwischenspeichert. */
+async function koWiederherstellen(g,fort){fort=fort||function(){};
+ var s=await koRpc('konto_stand_laden',{p_geraet:g});if(!s)throw new Error('Stand nicht gefunden.');
+ var snap=JSON.parse(KO_DEC.decode(await koUnzip(await koDec(s)))),liste=await koRpc('konto_dateien_liste',{})||[],voll={};
+ liste.forEach(function(x){if(x.teile>=x.anzahl)voll[x.id]=x.anzahl;});
+ var dateien=[],fehlt=0;
+ for(var i=0;i<(snap.dateien||[]).length;i++){var d=snap.dateien[i],id=(d.a==='b'?'b-':'f-')+d.id;fort(i+1,snap.dateien.length);if(!voll[id]){fehlt++;continue;}
+  var parts=[];for(var t=0;t<voll[id];t++){var p=await koRpc('konto_datei_laden',{p_id:id,p_teil:t});if(!p)throw new Error('Datei unvollständig.');parts.push(b64u8(p));}
+  var b=await koDec('v1:'+u8b64(koCat.apply(null,parts))),n=new DataView(b.buffer,b.byteOffset,4).getUint32(0),rec=JSON.parse(KO_DEC.decode(b.subarray(4,4+n)));
+  rec.data=b.slice(4+n).buffer;dateien.push({db:d.a,rec:rec});}
+ await uebernahmeBereitlegen({v:1,quelle:'konto',ls:snap.ls||{},dateien:dateien,fehlt:fehlt});
+ location.replace('uebernahme.html#konto');}
+function uebernahmeBereitlegen(p){return new Promise(function(res,rej){try{var q=indexedDB.open('roadbook-uebernahme',1);q.onupgradeneeded=function(){q.result.createObjectStore('p');};q.onerror=function(){rej(q.error);};
+ q.onsuccess=function(){var t=q.result.transaction('p','readwrite');t.objectStore('p').put(p,'paket');t.oncomplete=function(){res();};t.onerror=function(){rej(t.error);};};}catch(e){rej(e);}});}
+
+// ---------- Oberfläche ----------
+function kontoLabel(){if(!KO.tok||C.konvoi)return '';if(!KO.key)return 'Konto gesperrt';if(KO.busy)return 'Sicherung läuft …';if(KO.err)return 'Sicherung ausstehend';return KO.last?'Im Konto gesichert · '+new Date(KO.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'Im Konto gesichert';}
+function koStatus(){if(!C.konvoi){try{setSync(KO.err?'off':'',localLabel());}catch(e){}}try{koStart();}catch(e){}if(KO.dlg&&KO.dlg.open&&KO.phase==='konto')koZeigen();}
+function koStart(){var el=$('stkonto');if(!el)return;
+ if(!kontoHier()){el.hidden=true;return;}el.hidden=false;
+ el.innerHTML=KO.tok?'<div class="kocard"><b>Konto</b><span>'+esc(KO.email)+' · '+esc(kontoLabel()||'verbunden')+'</span><button type="button" data-konto>Konto öffnen</button></div>'
+  :'<div class="kocard"><b>Daten sicher im Konto</b><span>Melde dich an, damit nichts verloren geht, auch wenn Browserdaten gelöscht werden oder du das Gerät wechselst.</span><button type="button" class="primary" data-konto>Anmelden oder Konto anlegen</button></div>';}
+function koDialog(){if(KO.dlg&&KO.dlg.isConnected)return KO.dlg;var d=document.createElement('dialog');d.id='kontoDialog';d.className='kodlg';d.setAttribute('aria-labelledby','koTitel');document.body.append(d);
+ d.addEventListener('close',function(){KO.phase='';});d.addEventListener('click',function(e){if(e.target===d){var r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});KO.dlg=d;return d;}
+function koSeite(phase,titel,html){var d=koDialog();KO.phase=phase;d.innerHTML='<header><h2 id="koTitel">'+esc(titel)+'</h2><button type="button" data-ko="zu" aria-label="Schließen">Schließen</button></header><div class="kobody">'+html+'</div><p class="komsg" role="status" aria-live="polite"></p>';
+ if(!d.open)d.showModal();var f=d.querySelector('input:not([type=hidden]),button.primary');if(f)setTimeout(function(){try{f.focus();}catch(e){}},30);return d;}
+function koMsg(t,ok){var m=KO.dlg&&KO.dlg.querySelector('.komsg');if(m){m.textContent=t||'';m.classList.toggle('ok',!!ok);}}
+function koFeld(id,label,typ,extra){return '<label for="'+id+'">'+label+'<input id="'+id+'" type="'+typ+'" '+(extra||'')+'></label>';}
+function kontoOeffnen(){if(!kontoHier()){toast(CFG.api?'Das Konto gibt es auf wpkroadbook.de.':'Das Konto ist auf dieser Installation nicht eingerichtet.');return;}if(KO.tok&&KO.key)return koZeigen();if(KO.tok)return koSperre();koAnmeldeSeite();}
+function koAnmeldeSeite(email){koSeite('anmelden','Anmelden','<p>Mit deinem Konto sicherst du alles aus dem Roadbook verschlüsselt auf wpkroadbook.de. Löschst du Browserdaten oder wechselst das Gerät, meldest du dich an und hast alles wieder.</p>'
+ +'<form data-ko-form="anmelden">'+koFeld('koMail','E-Mail','email','autocomplete="username" required value="'+esc(email||KO.email||koGet('roadbook-konto-email'))+'"')+koFeld('koPw','Passwort','password','autocomplete="current-password" required minlength="10"')
+ +'<button type="submit" class="primary">Anmelden</button></form><div class="kolinks"><button type="button" data-ko="neu">Konto anlegen</button><button type="button" data-ko="vergessen">Passwort vergessen</button></div>');}
+function koNeuSeite(){koSeite('neu','Konto anlegen','<form data-ko-form="neu">'+koFeld('koMail','E-Mail','email','autocomplete="username" required')+koFeld('koPw','Passwort (mindestens 10 Zeichen)','password','autocomplete="new-password" required minlength="10"')+koFeld('koPw2','Passwort wiederholen','password','autocomplete="new-password" required minlength="10"')
+ +'<p class="small">Dein Passwort verlässt dieses Gerät nie. Niemand kann es zurücksetzen und deine Daten trotzdem lesen. Du bekommst gleich zusätzlich einen Wiederherstellungsschlüssel für den Notfall.</p><button type="submit" class="primary">Konto anlegen</button></form><div class="kolinks"><button type="button" data-ko="anmelden">Ich habe schon ein Konto</button></div>');}
+function koCodeSeite(email){koSeite('code','E-Mail bestätigen','<p>Wir haben dir einen 6-stelligen Code an <b>'+esc(email)+'</b> geschickt. Schau auch im Spam-Ordner nach.</p><form data-ko-form="code" data-mail="'+esc(email)+'">'+koFeld('koCode','Code','text','inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9 ]{6,8}"')+'<button type="submit" class="primary">Bestätigen</button></form><div class="kolinks"><button type="button" data-ko="codeneu" data-mail="'+esc(email)+'">Code erneut senden</button></div>');}
+function koSchluesselSeite(code,weiter){koSeite('schluessel','Schlüssel für den Notfall','<p>Mit diesem Wiederherstellungsschlüssel kommst du an deine Daten, falls du dein Passwort vergisst. Er wird nur jetzt angezeigt. Bewahre ihn getrennt vom Gerät auf, zum Beispiel ausgedruckt oder im Passwort-Manager.</p>'
+ +'<p class="kocode" id="koCodeAnz">'+esc(code)+'</p><div class="kolinks"><button type="button" data-ko="kopieren">Kopieren</button><button type="button" data-ko="speichern">Als Textdatei speichern</button></div>'
+ +'<label class="kock"><input type="checkbox" id="koOk"> Ich habe den Schlüssel sicher aufbewahrt.</label><button type="button" class="primary" data-ko="weiter" disabled>Weiter</button>');KO.dlg._weiter=weiter;KO.dlg._code=code;}
+function koSperre(){koSeite('sperre','Konto entsperren','<p>Du bist als <b>'+esc(KO.email)+'</b> angemeldet. Gib dein Passwort ein, damit die Sicherung auf diesem Gerät weiterläuft.</p><form data-ko-form="sperre">'+koFeld('koPw','Passwort','password','autocomplete="current-password" required')+'<button type="submit" class="primary">Entsperren</button></form><div class="kolinks"><button type="button" data-ko="vergessen">Passwort vergessen</button><button type="button" data-ko="abmelden">Abmelden</button></div>');}
+function koVergessenSeite(){koSeite('vergessen','Passwort vergessen','<p>Wir schicken dir einen Code. Mit Code und Wiederherstellungsschlüssel legst du ein neues Passwort fest. Deine Daten bleiben erhalten.</p><form data-ko-form="vergessen">'+koFeld('koMail','E-Mail','email','autocomplete="username" required value="'+esc(KO.email||koGet('roadbook-konto-email'))+'"')+'<button type="submit" class="primary">Code anfordern</button></form>');}
+function koNeuPwSeite(email){koSeite('neupw','Neues Passwort','<form data-ko-form="neupw" data-mail="'+esc(email)+'"><p class="small">Code an '+esc(email)+' geschickt.</p>'+koFeld('koCode','Code aus der E-Mail','text','inputmode="numeric" autocomplete="one-time-code" required')+koFeld('koRec','Wiederherstellungsschlüssel','text','autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"')
+ +koFeld('koPw','Neues Passwort (mindestens 10 Zeichen)','password','autocomplete="new-password" required minlength="10"')+koFeld('koPw2','Neues Passwort wiederholen','password','autocomplete="new-password" required minlength="10"')
+ +'<label class="kock"><input type="checkbox" id="koOhne"> Ich habe den Schlüssel nicht mehr. Neu beginnen: Die alten Sicherungen werden gelöscht, die Daten auf diesem Gerät bleiben.</label><button type="submit" class="primary">Passwort festlegen</button></form>');}
+async function koZeigen(){
+ var html='<p>Angemeldet als <b>'+esc(KO.email)+'</b></p><div class="kostat"><b>'+esc(kontoLabel()||'Verbunden')+'</b>'+(KO.err?'<span class="kowarn">'+esc(KO.err)+'</span>':'')+'<span class="small">Alles von diesem Gerät wird verschlüsselt gesichert: Planung, Abrechnung, Belege, Fotos und die Mitfahrerliste. Gemeinsame Mappen sichern ihre Daten zusätzlich selbst.</span></div>'
+  +'<button type="button" class="primary" data-ko="jetzt"'+(KO.busy?' disabled':'')+'>Jetzt sichern</button><h3>Gesicherte Geräte</h3><div id="koListe" class="koliste"><p class="small">Wird geladen …</p></div>'
+  +'<div class="kolinks"><button type="button" data-ko="pwaendern">Passwort ändern</button><button type="button" data-ko="abmelden">Abmelden</button><button type="button" class="danger" data-ko="loeschen">Konto löschen</button></div>';
+ var d=koSeite('konto','Konto',html);
+ try{var l=await koStaende();if(KO.phase!=='konto')return;var el=d.querySelector('#koListe');if(!el)return;
+  el.innerHTML=l.length?l.map(function(x){return '<div class="kogeraet"><span><b>'+esc(x.name||'Gerät')+(x.ich?' (dieses Gerät)':'')+'</b><span class="small">'+esc(new Date(x.geaendert).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))+' · '+(x.abgaben||0)+' Abgaben · '+(x.ausgaben||0)+' Ausgaben · '+(x.dateien||0)+' Dateien'+(x.tour?' · '+esc(x.tour):'')+'</span></span>'+(x.ich?'':'<button type="button" data-ko="holen" data-g="'+esc(x.geraet)+'">Auf dieses Gerät holen</button>')+'</div>';}).join(''):'<p class="small">Noch keine Sicherung vorhanden.</p>';
+ }catch(e){var el2=d.querySelector('#koListe');if(el2)el2.innerHTML='<p class="small">'+esc(koText(e))+'</p>';}}
+async function koNachAnmeldung(r){
+ /* Den Browser bitten, die Daten nicht von selbst zu räumen. Das Konto sichert ohnehin, das spart aber Wiederherstellungen. */
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){}
+ if(r&&r.code){koSchluesselSeite(r.code,function(){koErsteSicherung();});return;}
+ koErsteSicherung();}
+async function koErsteSicherung(){
+ var l=[];try{l=await koStaende();}catch(e){}
+ var fremd=l.filter(function(x){return !x.ich;});
+ if(fremd.length&&koLeer()){koSeite('holen','Daten zurückholen','<p>Auf diesem Gerät sind noch keine Daten. Im Konto liegt ein Stand von <b>'+esc(fremd[0].name)+'</b> vom '+esc(new Date(fremd[0].geaendert).toLocaleString('de-DE'))+'.</p><button type="button" class="primary" data-ko="holenjetzt" data-g="'+esc(fremd[0].geraet)+'">Jetzt zurückholen</button><div class="kolinks"><button type="button" data-ko="konto">Anderen Stand wählen</button></div>');return;}
+ koZeigen();koSichern().then(function(){if(KO.phase==='konto')koZeigen();});}
+function koHolenFragen(g){koSeite('holen','Stand auf dieses Gerät holen','<p>Der Stand aus dem Konto ersetzt die Daten auf diesem Gerät. Die anderen Sicherungen im Konto bleiben erhalten.</p>'+(koLeer()?'':'<p class="kowarn">Auf diesem Gerät sind schon Daten. Sie werden ersetzt. Wenn du sie behalten willst, sichere sie vorher mit „Jetzt sichern“.</p>')+'<button type="button" class="primary" data-ko="holenjetzt" data-g="'+esc(g)+'">Ersetzen und holen</button><div class="kolinks"><button type="button" data-ko="konto">Abbrechen</button></div>');}
+async function koFormular(f){var art=f.dataset.koForm,v=function(id){var e=f.querySelector('#'+id);return e?e.value:'';},btn=f.querySelector('button[type=submit]');
+ btn.disabled=true;koMsg(art==='code'?'Wird geprüft …':'Bitte warten …');
+ try{
+  if(art==='anmelden'){var r=await koAnmelden(v('koMail').trim(),v('koPw'));koMsg('');koNachAnmeldung(r);}
+  else if(art==='neu'){if(v('koPw').length<10)throw new Error('Das Passwort braucht mindestens 10 Zeichen.');if(v('koPw')!==v('koPw2'))throw new Error('Die Passwörter stimmen nicht überein.');await koRegistrieren(v('koMail').trim(),v('koPw'));koCodeSeite(v('koMail').trim());}
+  else if(art==='code'){var r2=await koBestaetigen(f.dataset.mail,v('koCode'));if(r2.anmelden){koAnmeldeSeite(f.dataset.mail);koMsg('E-Mail bestätigt. Bitte jetzt anmelden.',true);}else koNachAnmeldung(r2);}
+  else if(art==='sperre'){await koEntsperren(KO.email,v('koPw'));koStatus();koErsteSicherung();}
+  else if(art==='vergessen'){var m=v('koMail').trim(),r3=await apiCall('konto_passwort_vergessen',{p_email:m});if(r3.error)throw new Error(r3.error.message);koNeuPwSeite(m);}
+  else if(art==='neupw'){if(v('koPw').length<10)throw new Error('Das Passwort braucht mindestens 10 Zeichen.');if(v('koPw')!==v('koPw2'))throw new Error('Die Passwörter stimmen nicht überein.');
+   var ohne=f.querySelector('#koOhne').checked,r4;
+   if(ohne){var ab2=await koAbleiten(f.dataset.mail,v('koPw')),x=await apiCall('konto_passwort_neu',{p_email:f.dataset.mail,p_code:v('koCode'),p_pw:ab2.pw});if(x.error)throw new Error(x.error.message);koSitzung(x.data);r4={code:await koNeuBeginnen(f.dataset.mail,v('koPw'))};}
+   else r4=await koNeuesPasswort(f.dataset.mail,v('koCode'),v('koRec'),v('koPw'));
+   koStatus();koNachAnmeldung(r4);}
+  else if(art==='pwaendern'){if(v('koPw').length<10)throw new Error('Das Passwort braucht mindestens 10 Zeichen.');if(v('koPw')!==v('koPw2'))throw new Error('Die Passwörter stimmen nicht überein.');await koPasswortAendern(v('koAlt'),v('koPw'));koZeigen();toast('Passwort geändert. Andere Geräte melden sich beim nächsten Mal neu an.');}
+  else if(art==='loeschen'){if(v('koMail').trim().toLowerCase()!==KO.email)throw new Error('Bitte zur Bestätigung deine E-Mail-Adresse eingeben.');await koRpc('konto_loeschen',{});koAbmeldenLokal();KO.dlg.close();toast('Konto und alle Sicherungen sind gelöscht. Die Daten auf diesem Gerät bleiben.');}
+ }catch(e){koMsg(koText(e));}finally{if(btn.isConnected)btn.disabled=false;}}
+document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.dataset||!f.dataset.koForm)return;e.preventDefault();koFormular(f);});
+document.addEventListener('click',async function(e){
+ var k=e.target.closest&&e.target.closest('[data-konto]');if(k){e.preventDefault();kontoOeffnen();return;}
+ var b=e.target.closest&&e.target.closest('[data-ko]');if(!b||!KO.dlg||!KO.dlg.contains(b))return;var a=b.dataset.ko;
+ if(a==='zu')KO.dlg.close();else if(a==='neu')koNeuSeite();else if(a==='anmelden')koAnmeldeSeite();else if(a==='vergessen')koVergessenSeite();
+ else if(a==='codeneu'){await apiCall('konto_code_neu',{p_email:b.dataset.mail});koMsg('Neuer Code ist unterwegs.',true);}
+ else if(a==='kopieren'){try{await navigator.clipboard.writeText(KO.dlg._code);koMsg('Schlüssel kopiert.',true);}catch(x){var r=document.createRange();r.selectNodeContents(KO.dlg.querySelector('#koCodeAnz'));getSelection().removeAllRanges();getSelection().addRange(r);koMsg('Schlüssel markiert. Bitte kopieren.');}}
+ else if(a==='speichern'){var bl=new Blob(['Roadbook Weihnachtspäckchenkonvoi · Wiederherstellungsschlüssel\r\n\r\nKonto: '+KO.email+'\r\nSchlüssel: '+KO.dlg._code+'\r\nErstellt: '+new Date().toLocaleString('de-DE')+'\r\n\r\nMit diesem Schlüssel legst du auf wpkroadbook.de ein neues Passwort fest, ohne deine Daten zu verlieren.\r\n'],{type:'text/plain'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='Roadbook-Wiederherstellungsschluessel.txt';document.body.append(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);}
+ else if(a==='weiter'){var w=KO.dlg._weiter;KO.dlg._code='';if(w)w();}
+ else if(a==='jetzt'){b.disabled=true;await koSichern(true);koZeigen();}
+ else if(a==='holen')koHolenFragen(b.dataset.g);
+ else if(a==='holenjetzt'){b.disabled=true;try{koMsg('Stand wird geholt …');await koWiederherstellen(b.dataset.g,function(i,n){koMsg('Dateien '+i+' von '+n+' …');});}catch(x){koMsg(koText(x));b.disabled=false;}}
+ else if(a==='konto')koZeigen();
+ else if(a==='abmelden'){await koAbmelden();KO.dlg.close();toast('Abgemeldet. Die Daten auf diesem Gerät bleiben, die Sicherung pausiert.');}
+ else if(a==='pwaendern')koSeite('pwaendern','Passwort ändern','<form data-ko-form="pwaendern">'+koFeld('koAlt','Bisheriges Passwort','password','autocomplete="current-password" required')+koFeld('koPw','Neues Passwort (mindestens 10 Zeichen)','password','autocomplete="new-password" required minlength="10"')+koFeld('koPw2','Neues Passwort wiederholen','password','autocomplete="new-password" required minlength="10"')+'<button type="submit" class="primary">Ändern</button></form><div class="kolinks"><button type="button" data-ko="konto">Zurück</button></div>');
+ else if(a==='loeschen')koSeite('loeschen','Konto löschen','<p>Das Konto, alle Sicherungen und dein Wiederherstellungsschlüssel werden auf wpkroadbook.de endgültig gelöscht. Die Daten auf diesem Gerät bleiben. Gemeinsame Mappen sind davon nicht betroffen.</p><form data-ko-form="loeschen">'+koFeld('koMail','Zur Bestätigung deine E-Mail-Adresse','email','autocomplete="off" required')+'<button type="submit" class="danger">Endgültig löschen</button></form><div class="kolinks"><button type="button" data-ko="konto">Abbrechen</button></div>');
+});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='koOk'){var w=KO.dlg&&KO.dlg.querySelector('[data-ko=weiter]');if(w)w.disabled=!e.target.checked;}});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&KO.key&&KO.tok)koSichern(true).catch(function(){});});
+window.addEventListener('online',function(){koMerk();});
+/* Jede lokale Speicherung stößt die Sicherung an (gebündelt nach 20 Sekunden) */
+(function(){var s0=saveLocal;saveLocal=function(){var r=s0.apply(this,arguments);koMerk();return r;};var a0=abStore;abStore=function(){var r=a0.apply(this,arguments);koMerk();return r;};})();
+async function kontoInit(){
+ try{var u=sessionStorage.getItem('roadbook-uebernommen');if(u){sessionStorage.removeItem('roadbook-uebernommen');setTimeout(function(){toast(u==='konto'?'Stand aus dem Konto wiederhergestellt.':'Umzug abgeschlossen. Deine Daten sind jetzt auf wpkroadbook.de.');},600);}}catch(e){}
+ if(!kontoHier()){koStart();return;}
+ KO.tok=koGet('roadbook-konto-sitzung');KO.email=koGet('roadbook-konto-email');
+ try{var st=JSON.parse(koGet('roadbook-konto-stand')||'null');if(st){KO.hash=st.h||'';KO.last=st.t||0;}}catch(e){}
+ if(KO.tok){var k=await koKeyLaden();if(k&&k.key&&(!k.email||k.email===KO.email))KO.key=k.key;}
+ koStatus();if(KO.key)setTimeout(function(){koSichern().catch(function(){});},5000);
+}
+kontoInit();
+/* ---------- Umzug von bjoevi.github.io nach wpkroadbook.de ----------
+   Auf der alten Adresse prüft die App, ob wpkroadbook.de bereit ist (umzug.json).
+   Dann packt sie alle Daten dieses Browsers (Planung, Abrechnung, Zugänge, Belege, Fotos)
+   verschlüsselt in ein Paket, legt es 7 Tage auf wpkroadbook.de ab und öffnet die neue Adresse.
+   Der Schlüssel steht nur im Link-Teil hinter #, der nie an einen Server geht.
+   Auf der alten Adresse wird nichts gelöscht. */
+var UMZ={ziel:CFG.umzugZiel||'https://wpkroadbook.de/',alt:/(^|\.)github\.io$/.test(location.hostname)||!!CFG.umzugAlt,dlg:null,laeuft:false};
+function umzApi(f,a){var u=CFG.umzugApi||(UMZ.ziel+'api/');return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',mode:'cors',body:JSON.stringify({f:f,a:a})}).then(function(r){return r.json().then(function(j){if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j.data;});});}
+function umzIdbAlle(name,store){return new Promise(function(res){try{var q=indexedDB.open(name,1);q.onupgradeneeded=function(){q.result.createObjectStore(store,{keyPath:'id'});};q.onerror=function(){res([]);};
+ q.onsuccess=function(){try{var t=q.result.transaction(store,'readonly'),r=t.objectStore(store).getAll();r.onsuccess=function(){res(r.result||[]);};r.onerror=function(){res([]);};}catch(e){res([]);}};}catch(e){res([]);}});}
+function umzHatDaten(){try{return !!(localStorage.getItem(KEY)||localStorage.getItem(MAPKEY)||localStorage.getItem(AKEY));}catch(e){return false;}}
+async function umzPacken(fort){
+ var ls={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||/^roadbook-(konto|umgezogen)|^roadbook-maps-v1/.test(k)||k.indexOf('rb-c-')===0)continue;if(k.indexOf('roadbook')===0||k.indexOf('rbdone|')===0)ls[k]=localStorage.getItem(k);}
+ var recs=[];(await umzIdbAlle('roadbook-belege','files')).forEach(function(r){recs.push({db:'b',r:r});});(await umzIdbAlle('roadbook-fotos','f')).forEach(function(r){recs.push({db:'f',r:r});});
+ var off=0,dat=[],teile=[];
+ recs.forEach(function(x){if(!x.r||!x.r.id||!x.r.data)return;var u=new Uint8Array(x.r.data instanceof ArrayBuffer?x.r.data:(x.r.data.buffer||x.r.data)),rec={};Object.keys(x.r).forEach(function(k){if(k!=='data')rec[k]=x.r[k];});dat.push({db:x.db,rec:rec,o:off,n:u.length});teile.push(u);off+=u.length;});
+ var man=KO_ENC.encode(JSON.stringify({v:1,quelle:'umzug',t:Date.now(),ls:ls,dateien:dat})),len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,man.length);
+ var plain=koCat.apply(null,[len,man].concat(teile));
+ var key=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12)),ck=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['encrypt']);
+ var enc=koCat(iv,new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},ck,plain)));
+ var n=Math.ceil(enc.length/KO_TEIL);if(n>80)throw new Error('Die Daten sind zu groß für den Umzug ('+Math.round(enc.length/1048576)+' MB). Bitte zuerst die Datensicherung als Datei nutzen.');
+ var id=koHex(crypto.getRandomValues(new Uint8Array(12)));
+ for(var t=0;t<n;t++){await umzApi('umzug_speichern',{p_id:id,p_teil:t,p_anzahl:n,p_daten:'v1:'+u8b64(enc.subarray(t*KO_TEIL,(t+1)*KO_TEIL))});fort(t+1,n);}
+ return {id:id,key:koHex(key),dateien:dat.length};}
+function umzSeite(titel,html){var d=UMZ.dlg;if(!d||!d.isConnected){d=document.createElement('dialog');d.id='umzugDialog';d.className='kodlg';d.setAttribute('aria-labelledby','umzTitel');document.body.append(d);UMZ.dlg=d;d.addEventListener('cancel',function(e){if(UMZ.laeuft)e.preventDefault();});}
+ d.innerHTML='<header><h2 id="umzTitel">'+esc(titel)+'</h2></header><div class="kobody">'+html+'</div><p class="komsg" role="status" aria-live="polite"></p>';if(!d.open)d.showModal();return d;}
+function umzMsg(t){var m=UMZ.dlg&&UMZ.dlg.querySelector('.komsg');if(m)m.textContent=t||'';}
+function umzWeiter(){var h=location.hash||'';return /einladung=|[&#][gp]=/.test(h)?h:'';}
+async function umzStarten(btn){if(UMZ.laeuft)return;UMZ.laeuft=true;btn.disabled=true;
+ try{try{if(typeof flush==='function'&&C.konvoi)await flush();}catch(e){}
+  umzMsg('Daten werden verschlüsselt und übertragen …');
+  var r=await umzPacken(function(i,n){umzMsg('Übertragung '+i+' von '+n+' …');});
+  try{localStorage.setItem('roadbook-umgezogen',new Date().toISOString());}catch(e){}
+  umzMsg('Fertig. wpkroadbook.de wird geöffnet …');
+  location.href=UMZ.ziel+'uebernahme.html#u='+r.id+'.'+r.key+(umzWeiter()?'&w='+encodeURIComponent(umzWeiter()):'');
+ }catch(e){UMZ.laeuft=false;btn.disabled=false;umzMsg('Das hat nicht geklappt: '+(e.message||e)+' Deine Daten hier bleiben unverändert. Du kannst es erneut versuchen.');}}
+function umzZeigen(){
+ var umgezogen='';try{umgezogen=localStorage.getItem('roadbook-umgezogen')||'';}catch(e){}
+ var spaeter=false;try{spaeter=sessionStorage.getItem('roadbook-umzug-spaeter')==='1';}catch(e){}
+ if(!umzHatDaten()&&!umgezogen){location.replace(UMZ.ziel+location.hash);return;}
+ if(spaeter)return;
+ var d;
+ if(umgezogen){d=umzSeite('Das Roadbook ist umgezogen','<p>Deine Daten sind auf <b>wpkroadbook.de</b>. Bitte arbeite dort weiter, damit nichts doppelt gepflegt wird. Lege dir die neue Adresse als Lesezeichen oder auf den Home-Bildschirm.</p>'
+  +'<button type="button" class="primary" data-umz="oeffnen">wpkroadbook.de öffnen</button><div class="kolinks"><button type="button" data-umz="nochmal">Daten erneut mitnehmen</button><button type="button" data-umz="spaeter">Hier weiterarbeiten</button></div>');}
+ else{d=umzSeite('Neue Adresse: wpkroadbook.de','<p>Das Roadbook hat eine eigene Adresse und einen Server in Deutschland. Nimm deine Daten mit einem Tipp mit: Planung, Abrechnung, Belege, Fotos und deine Zugänge zu gemeinsamen Mappen.</p><p class="small">Die Übertragung ist verschlüsselt. Hier wird nichts gelöscht.</p>'
+  +'<button type="button" class="primary" data-umz="los">Daten mitnehmen und umziehen</button><div class="kolinks"><button type="button" data-umz="spaeter">Später</button></div>');}
+ d.onclick=function(e){var b=e.target.closest('[data-umz]');if(!b)return;var a=b.dataset.umz;
+  if(a==='los'||a==='nochmal')umzStarten(b);
+  else if(a==='oeffnen')location.href=UMZ.ziel+location.hash;
+  else if(a==='spaeter'){try{sessionStorage.setItem('roadbook-umzug-spaeter','1');}catch(x){}d.close();}};}
+async function umzugPruefen(){if(!UMZ.alt||navigator.onLine===false)return;
+ try{var ctl=new AbortController();setTimeout(function(){ctl.abort();},6000);var j=await (await fetch(UMZ.ziel+'umzug.json',{cache:'no-store',mode:'cors',signal:ctl.signal})).json();if(j&&j.bereit===true)umzZeigen();}catch(e){}}
+setTimeout(umzugPruefen,1200);
 cloudInit().finally(()=>{deviceQueue();distRoute()});
 
 })();

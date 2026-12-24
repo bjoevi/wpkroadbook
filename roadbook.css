@@ -1719,3 +1719,32 @@ dialog.anch::backdrop{background:rgba(13,37,31,.10)}
 #dropSheet.anch{width:min(460px,calc(100vw - 32px))}
 @keyframes rbAnch{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){dialog.anch{animation:none}}
+/* Konto und Umzug */
+#stkonto{margin:12px 0 0}
+.kocard{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.kocard b{font-size:1rem}.kocard span{color:var(--mute);font-size:.92rem;line-height:1.4}
+.kocard button{justify-self:start;min-height:44px;margin-top:4px}
+dialog.kodlg{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 18px 50px rgba(10,30,24,.28);overflow:auto}
+dialog.kodlg::backdrop{background:rgba(13,37,31,.35)}
+.kodlg header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 10px;background:var(--surface);border-bottom:1px solid var(--line);z-index:1}
+.kodlg h2{margin:0;font-size:1.15rem;text-wrap:balance}.kodlg h3{margin:14px 0 6px;font-size:.95rem}
+.kodlg header button{flex:none;min-height:44px;background:none;border:0;color:var(--accent);font-weight:600;padding:0 4px}
+.kodlg h2{min-width:0;overflow-wrap:anywhere}
+.kobody{padding:12px 16px 4px}.kobody p{margin:0 0 10px;line-height:1.45}
+.kodlg form{display:grid;gap:10px}
+.kodlg label{display:grid;gap:4px;font-size:.9rem;font-weight:600}
+.kodlg input[type=email],.kodlg input[type=password],.kodlg input[type=text]{min-height:44px;font:inherit;font-weight:400;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.kodlg button.primary,.kodlg button.danger{min-height:48px;width:100%;font-weight:700}
+.kodlg .kock{display:flex;align-items:flex-start;gap:10px;font-weight:400;line-height:1.4;margin:6px 0 10px}
+.kodlg .kock input{width:22px;height:22px;flex:none;margin:1px 0 0}
+.kolinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 4px}
+.kolinks button{min-height:44px;background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.kolinks button.danger{color:var(--crit);width:auto;min-height:44px;font-weight:600}
+.kocode{font:700 clamp(.8rem,3.8vw,1.15rem)/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em;white-space:nowrap;overflow-x:auto;text-align:center;padding:14px 10px;border:2px dashed var(--accent);border-radius:12px;background:var(--soft);user-select:all;overflow-wrap:anywhere}
+.kostat{display:grid;gap:4px;padding:12px;border-radius:12px;background:var(--soft);margin:0 0 12px}
+.kowarn{color:var(--warn-ink);background:var(--warn-bg);padding:8px 10px;border-radius:10px;display:block}
+.koliste{display:grid;gap:8px}
+.kogeraet{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.kogeraet>span{display:grid;gap:2px;min-width:0}.kogeraet button{min-height:44px}
+.kodlg .small{color:var(--mute);font-size:.86rem}
+.komsg{margin:0;padding:4px 16px 16px;min-height:1.4em;color:var(--crit);font-weight:600}.komsg.ok{color:var(--accent)}

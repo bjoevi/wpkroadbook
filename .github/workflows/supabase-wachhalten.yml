@@ -1,4 +1,5 @@
 # Hält das kostenlose Supabase-Projekt aktiv, damit es nicht wegen Inaktivität pausiert wird.
+# Nach der Umstellung auf wpkroadbook.de (config.js mit api) prüft er stattdessen den eigenen Server.
 # Läuft automatisch jeden Tag (und lässt sich unter "Actions" auch von Hand starten).
 # Liest Adresse und öffentlichen Schlüssel aus config.js – es wird kein Geheimnis benötigt.
 name: Supabase wach halten
@@ -16,6 +17,13 @@ jobs:
       - name: Datenbank kurz abfragen
         run: |
           node -e "global.window={};require('./config.js')" || { echo "config.js enthält einen Fehler (siehe oben)."; exit 1; }
+          API=$(node -e "global.window={};require('./config.js');process.stdout.write(String((window.ROADBOOK_CONFIG||{}).api||''))")
+          if [ -n "$API" ]; then
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$API" -H "Content-Type: application/json" -d '{"f":"ping","a":{}}')
+            echo "wpkroadbook.de: HTTP $CODE"
+            if [ "$CODE" = "200" ]; then echo "Der Roadbook-Server antwortet. Supabase wird nicht mehr genutzt."; exit 0; fi
+            echo "Der Roadbook-Server auf wpkroadbook.de antwortet nicht."; exit 1
+          fi
           URL=$(node -e "global.window={};require('./config.js');process.stdout.write(String((window.ROADBOOK_CONFIG||{}).supabaseUrl||'').replace(/\/+(rest|auth)\/v1\/?.*$/,'').replace(/\/+$/,''))")
           KEY=$(node -e "global.window={};require('./config.js');process.stdout.write((window.ROADBOOK_CONFIG||{}).supabaseAnonKey||'')")
           if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "config.js enthält keine Supabase-Angaben."; exit 1; fi

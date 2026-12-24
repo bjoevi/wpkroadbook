@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://wpkroadbook.de; base-uri 'self'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daten werden übernommen · Roadbook</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f5f3;--ink:#13201a;--mute:#5d6e65;--accent:#1d5c45}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1511;--ink:#e5ece8;--mute:#93a49b;--accent:#62c79c}}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:440px;text-align:center}
+img{width:72px;height:72px;border-radius:18px}
+h1{font-size:20px;margin:14px 0 6px}
+p{color:var(--mute);margin:0 0 14px}
+progress{width:100%;height:10px;accent-color:var(--accent)}
+#act{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+a{color:var(--accent);font-weight:600}
+</style></head>
+<body><main><img src="icon-192.png" alt=""><h1>Roadbook</h1><p id="msg" role="status" aria-live="polite">Einen Moment …</p><progress id="bar" hidden></progress><div id="act" hidden></div></main>
+<script src="config.js"></script><script src="uebernahme.js"></script></body></html>

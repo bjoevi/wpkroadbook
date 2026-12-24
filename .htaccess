@@ -1,0 +1,50 @@
+# Roadbook auf wpkroadbook.de (ALL-INKL, Apache 2.4)
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset utf-8
+AddType application/manifest+json .webmanifest
+AddType text/javascript .js
+AddType font/woff .woff
+AddType font/woff2 .woff2
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Zertifikatsprüfung von Let's Encrypt nicht umleiten
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://wpkroadbook.de%{REQUEST_URI} [R=301,L]
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^ https://wpkroadbook.de%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# Quell- und Hilfsdateien nie ausliefern
+<FilesMatch "(^\.|\.(md|sql|cjs|log|bak|ini)$)">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()"
+  <If "%{HTTPS} == 'on'">
+    Header always set Strict-Transport-Security "max-age=15552000"
+  </If>
+  # App-Dateien immer beim Server nachfragen (der Service Worker hält die Offline-Kopie)
+  <FilesMatch "\.(html|js|css|json|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(png|woff2?|pdf|svg|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  # Die alte Adresse fragt hier nach, ob der Umzug freigegeben ist
+  <Files "umzug.json">
+    Header set Access-Control-Allow-Origin "https://bjoevi.github.io"
+    Header set Cache-Control "no-store"
+  </Files>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>

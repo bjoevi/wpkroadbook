@@ -1,0 +1,63 @@
+# Veröffentlicht das Roadbook bei jedem Push auf main zusätzlich auf wpkroadbook.de (ALL-INKL).
+# Benötigte Repository-Secrets (Settings → Secrets and variables → Actions):
+#   FTP_SERVER   z. B. w0123456.kasserver.com
+#   FTP_USER     eigener FTP-Benutzer aus dem KAS, nur für den Ordner der Domain
+#   FTP_PASSWORD Passwort dieses FTP-Benutzers
+#   FTP_DIR      Zielordner relativ zum FTP-Benutzer, meist /
+# Es wird nichts auf dem Server gelöscht. roadbook-konfig.php und umzug-Daten bleiben unberührt.
+name: Auf wpkroadbook.de veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: allinkl-ftp
+  cancel-in-progress: false
+
+jobs:
+  ftp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Zugangsdaten vorhanden?
+        id: pruef
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          if [ -z "$FTP_SERVER" ]; then echo "Keine FTP-Secrets hinterlegt, Veröffentlichung übersprungen."; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.pruef.outputs.ok == 'true'
+      - name: Paket vorbereiten
+        if: steps.pruef.outputs.ok == 'true'
+        run: |
+          mkdir _ftp
+          rsync -a --exclude='.git*' --exclude='.github' --exclude='supabase' --exclude='deploy-allinkl' \
+            --exclude='README.md' --exclude='*.sql' --exclude='_ftp' --exclude='api/konfig.php' ./ _ftp/
+          cp deploy-allinkl/config.js _ftp/config.js
+          test -f _ftp/index.html && test -f _ftp/api/index.php && test -f _ftp/.htaccess
+          if grep -rIlE "__RBTEST|sb_secret_[A-Za-z0-9_-]{20,}" _ftp; then echo "Unerwarteter Inhalt im Paket."; exit 1; fi
+          echo "Dateien: $(find _ftp -type f | wc -l)"
+      - name: Per FTPS hochladen (ohne Löschen)
+        if: steps.pruef.outputs.ok == 'true'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_DIR }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp >/dev/null
+          D="${FTP_DIR:-/}"
+          # Erst alle übrigen Dateien, zuletzt index.html, sw.js und config.js, damit nie ein halber Stand startet
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_SERVER" -e "
+            set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate yes;
+            set net:max-retries 3; set net:timeout 30;
+            mirror -R --verbose --parallel=4 --no-perms -X index.html -X sw.js -X config.js _ftp \"$D\";
+            mput -O \"$D\" _ftp/config.js _ftp/index.html _ftp/sw.js;
+            bye"
+      - name: Erreichbarkeit prüfen
+        if: steps.pruef.outputs.ok == 'true'
+        run: |
+          sleep 5
+          curl -fsS -o /dev/null -w "index.html: HTTP %{http_code}\n" https://wpkroadbook.de/index.html
+          curl -fsS -X POST https://wpkroadbook.de/api/ -H "Content-Type: application/json" -d '{"f":"ping","a":{}}' && echo
